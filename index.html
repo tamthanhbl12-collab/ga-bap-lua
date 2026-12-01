@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gà - Bắp - Lúa</title>
+<meta name="theme-color" content="#1b6b3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gà Bắp Lúa"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+:root{--g:#1b6b3a;--bg:#f4f7f3}*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:#1c2b21}
+header{background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;position:sticky;top:0;z-index:2}h1{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1 small{font-size:12px;font-weight:400}.row{display:flex;gap:6px;flex-wrap:wrap}input,select,button{font:inherit;padding:8px 10px;border:1px solid #cdd8cf;border-radius:8px}
+header input{flex:1;min-width:140px}button{background:#fff;cursor:pointer;min-height:40px}input,select{font-size:16px}button.on{background:#ffd54a;font-weight:700}button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+main{padding:10px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:0 1px 2px #0001}
+.ma{font-weight:700}.ten{color:#555;font-size:13px}.gia{font-weight:800;color:var(--g);text-align:right;white-space:nowrap}.sub{font-size:12px;color:#777;font-weight:400}
+.tag{font-size:11px;background:#e5f0e7;border-radius:5px;padding:1px 6px;margin-left:4px}.act{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}.act button{padding:2px 8px;font-size:12px}
+dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog label{display:block;margin:8px 0 2px;font-size:13px}dialog input,dialog select{width:100%}
+.ls{background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:13px;box-shadow:0 1px 2px #0001}.ls b{color:var(--g)}.ls i{color:#888;font-style:normal;font-size:12px}
+#err{background:#fde8e8;color:#8a1c1c;padding:10px;display:none;font-size:13px}.hide{display:none!important}
+</style></head><body>
+<div id="err"></div>
+<header><h1><span>🌾 Gà · Bắp · Lúa — Kho Sóc Trăng</span><small id="who"></small></h1>
+<div class="row" id="bar"><input id="q" placeholder="Tìm mã hoặc tên..." oninput="draw()">
+<button data-n="" class="on">Tất cả</button><button data-n="Gà">🐔 Gà</button><button data-n="Bắp">🌽 Bắp</button><button data-n="Lúa">🌾 Lúa</button></div></header>
+<main>
+<div class="row" style="margin-bottom:8px"><button id="bAdd" class="pri" onclick="edit()">+ Thêm</button><button onclick="tab('ls')">🕘 Lịch sử</button><button id="bX" onclick="xuat()">⬇ Xuất file</button><button id="bN" class="hide" onclick="$('f').click()">⬆ Nhập file</button><input type="file" id="f" hidden accept=".json" onchange="nhap(this)"><button id="bU" class="hide" onclick="tab('us')">👤 Người dùng</button><button onclick="dangxuat()">Đăng xuất</button><span id="dem" style="align-self:center;color:#666"></span></div>
+<div id="ds"></div><div id="lsv" class="hide"></div><div id="usv" class="hide"></div></main>
+
+<dialog id="login"><b>Đăng nhập</b><label>Người dùng</label><select id="l_u"></select><label>Mã PIN</label><input id="l_p" type="password" inputmode="numeric" onkeydown="if(event.key=='Enter')dangnhap()">
+<div id="l_msg" style="color:#b00;font-size:13px;margin-top:6px"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="dangnhap()">Vào</button></div></dialog>
+<dialog id="setup"><b>Thiết lập lần đầu</b><p style="font-size:13px">Chưa có tài khoản. Tạo tài khoản admin chính.</p><label>Tên admin</label><input id="s_n" value="Admin"><label>Mã PIN (4-8 số)</label><input id="s_p" type="password" inputmode="numeric">
+<div class="row" style="margin-top:12px"><button class="pri" onclick="taoadmin()">Tạo</button></div></dialog>
+<dialog id="dlg"><b>Sản phẩm</b><label>Mã</label><input id="e_ma"><label>Tên</label><input id="e_ten"><label>Nhóm</label><select id="e_nhom"><option>Gà</option><option>Bắp</option><option>Lúa</option></select>
+<label>Giá bán (đ)</label><input id="e_gia" type="number"><label>Quy cách (kg/bao)</label><input id="e_bao" type="number"><label>Đạm (%)</label><input id="e_dam" type="number">
+<div class="row" style="margin-top:12px"><button class="pri" onclick="luu()">Lưu</button><button onclick="dlg.close()">Hủy</button></div></dialog>
+<dialog id="udlg"><b>Người dùng</b><label>Tên</label><input id="u_n"><label>Mã PIN (để trống = giữ nguyên)</label><input id="u_p" type="password" inputmode="numeric">
+<label>Quyền</label><select id="u_r"><option value="nv">Nhân viên (xem + cập nhật)</option><option value="xem">Người xem (chỉ xem + xuất file)</option></select>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="luuUser()">Lưu</button><button onclick="udlg.close()">Hủy</button></div></dialog>
+
+<script>
+var SEED=[{"ma": "H322 ST", "ten": "Gà đẻ từ 1ngày - 8 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 286100}, {"ma": "H333 ST", "ten": "Gà hậu bị 9-17 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 272600}, {"ma": "H355 ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 16.0, "gia": 265100}, {"ma": "H355SR ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 275100}, {"ma": "H210 ST", "ten": "Gà thịt từ 1 - 21 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 21.0, "gia": 304571}, {"ma": "V220 ST", "ten": "Gà thịt từ 22 - 42 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 298693}, {"ma": "H6280 ST", "ten": "Gà siêu thịt từ 1 - 10ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 319121}, {"ma": "V6380 ST", "ten": "Gà siêu thịt từ 11 - 24ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 309043}, {"ma": "H6270 ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 20.0, "gia": 55201}, {"ma": "H6270-R ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 20.0, "gia": 264908}, {"ma": "V6370 ST", "ten": "Gà thịt từ 29 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 257633}, {"ma": "V6470-R ST", "ten": "Gà lông màu từ 1 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 15.0, "gia": 218000}, {"ma": "V6666R 1kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 1.0, "dam": 21.0, "gia": 25950}, {"ma": "V6666R 2kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 2.0, "dam": 21.0, "gia": 51400}, {"ma": "V6666R 5kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 21.0, "gia": 127340}, {"ma": "C0011 ST", "ten": "Bắp 6mm", "nhom": "Bắp", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 215000}];
+var CFG={apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'};
+var $=i=>document.getElementById(i),nhom='',SP={},US={},LS={},me=null,editKey=null,editUser=null,view='sp',R,seeded=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fm(n){return(n||0).toLocaleString('vi-VN')+'đ'}
+function hash(p){var h=5381,s='gbl'+p;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+function canEdit(){return me&&me.role!='xem'}
+function showErr(e){var b=$('err');b.style.display='block';b.innerHTML='Không kết nối được dữ liệu chung: '+esc(e.message||e)+'<br>Cần mở quyền đọc/ghi cho nhánh <b>gabaplua</b> trong Firebase Rules.'}
+try{firebase.initializeApp(CFG);R=firebase.database().ref('gabaplua')}catch(e){showErr(e)}
+if(R){
+R.child('sp').on('value',s=>{SP=s.val()||{};
+ if(!seeded&&!s.exists()){seeded=true;var o={};SEED.forEach((x,i)=>o['s'+i]=x);R.child('sp').set(o)}else draw()},showErr);
+R.child('users').on('value',s=>{US=s.val()||{};startLogin();if(view=='us')drawUs()},showErr);
+R.child('lichsu').limitToLast(300).on('value',s=>{LS=s.val()||{};if(view=='ls')drawLs()},showErr);}
+function roleOf(u){return u.admin?'admin':(u.role||'nv')}
+function startLogin(){
+ if(me){if(!US[me.id]){dangxuat()}return}
+ var ids=Object.keys(US);
+ if(!ids.length){if(!$('setup').open)$('setup').showModal();return}
+ if($('setup').open)$('setup').close();
+ $('l_u').innerHTML=ids.map(i=>'<option value="'+i+'">'+esc(US[i].name)+'</option>').join('');
+ var sv=null;try{sv=JSON.parse(localStorage.getItem('gbl_me'))}catch(e){}
+ if(sv&&US[sv.id]&&US[sv.id].pin==sv.pin){setMe(sv.id);return}
+ if(!$('login').open)$('login').showModal()}
+function setMe(id){var u=US[id];me={id:id,name:u.name,role:roleOf(u),pin:u.pin};
+ try{localStorage.setItem('gbl_me',JSON.stringify({id:id,pin:me.pin}))}catch(e){}
+ if($('login').open)$('login').close();
+ $('who').textContent='👤 '+me.name+' ('+({admin:'admin',nv:'nhân viên',xem:'người xem'}[me.role])+')';
+ $('bU').classList.toggle('hide',me.role!='admin');$('bN').classList.toggle('hide',me.role!='admin');
+ $('bAdd').classList.toggle('hide',!canEdit());draw()}
+function dangnhap(){var id=$('l_u').value;if(US[id]&&US[id].pin==hash($('l_p').value)){$('l_p').value='';$('l_msg').textContent='';setMe(id)}else $('l_msg').textContent='Sai mã PIN'}
+function taoadmin(){var n=$('s_n').value.trim(),p=$('s_p').value;if(!n||!/^\d{4,8}$/.test(p)){alert('Tên và PIN 4-8 số');return}
+ R.child('users').push({name:n,pin:hash(p),admin:true})}
+function dangxuat(){me=null;try{localStorage.removeItem('gbl_me')}catch(e){}$('who').textContent='';tab('sp');startLogin()}
+function log(act,ma,ten,truoc,sau){R.child('lichsu').push({t:Date.now(),u:me.name,act:act,ma:ma,ten:ten||'',truoc:truoc||null,sau:sau||null})}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nhom=b.dataset.n;document.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x==b));tab('sp')});
+function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classList.toggle('hide',v!='ls');$('usv').classList.toggle('hide',v!='us');$('bar').classList.toggle('hide',v!='sp');
+ if(v=='ls')drawLs();else if(v=='us')drawUs();else draw()}
+function draw(){if(view!='sp')return;var q=$('q').value.toLowerCase();
+ var L=Object.keys(SP).map(k=>[k,SP[k]]).filter(([k,x])=>(!nhom||x.nhom==nhom)&&(x.ma+' '+x.ten).toLowerCase().includes(q));
+ $('dem').textContent=L.length+' mục';
+ $('ds').innerHTML=L.map(([k,x])=>'<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><span class="tag">'+esc(x.nhom)+'</span><div class="ten">'+esc(x.ten)+'</div></div><div><div class="gia">'+fm(x.gia)+'<div class="sub">'+(x.bao?x.bao+'kg/bao':'')+(x.dam?' · đạm '+x.dam+'%':'')+'</div></div><div class="act">'+(canEdit()?'<button onclick="edit(\''+k+'\')">Sửa</button>':'')+(me&&me.role=='admin'?'<button onclick="xoa(\''+k+'\')">Xóa</button>':'')+'</div></div></div>').join('')||'<p style="text-align:center;color:#888">Chưa có mục nào.</p>'}
+function edit(k){if(!canEdit())return;editKey=k||null;var x=k?SP[k]:{ma:'',ten:'',nhom:nhom||'Gà',gia:'',bao:25,dam:0};
+ ['ma','ten','nhom','gia','bao','dam'].forEach(f=>$('e_'+f).value=x[f]==null?'':x[f]);$('dlg').showModal()}
+function luu(){if(!canEdit())return;var x={kho:'ST'};['ma','ten','nhom'].forEach(f=>x[f]=$('e_'+f).value.trim());['gia','bao','dam'].forEach(f=>x[f]=+$('e_'+f).value||0);
+ if(!x.ma&&!x.ten)return;
+ if(editKey){var o=SP[editKey],a={},b={};['ma','ten','nhom','gia','bao','dam'].forEach(f=>{if(o[f]!=x[f]){a[f]=o[f];b[f]=x[f]}});
+  if(Object.keys(a).length){R.child('sp/'+editKey).set(x);log('sua',x.ma,x.ten,a,b)}}
+ else{R.child('sp').push(x);log('them',x.ma,x.ten,null,x)}
+ $('dlg').close()}
+function xoa(k){var x=SP[k];if(me.role=='admin'&&confirm('Xóa '+x.ma+'?')){R.child('sp/'+k).remove();log('xoa',x.ma,x.ten,x,null)}}
+function xuat(){if(!me)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(SP))],{type:'application/json'}));a.download='ga-bap-lua-ST.json';a.click()}
+function nhap(el){if(!me||me.role!='admin')return;var r=new FileReader();r.onload=()=>{try{var j=JSON.parse(r.result);if(!Array.isArray(j))throw 0;
+ if(!confirm('Nhập '+j.length+' mục, thay toàn bộ danh sách hiện tại?'))return;var o={};j.forEach((x,i)=>o['i'+Date.now()+'_'+i]=x);R.child('sp').set(o);log('nhap','file','Nhập '+j.length+' mục',null,null)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
+var TEN={ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
+function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
+function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
+ $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+(l.act=='sua'?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
+function drawUs(){$('usv').innerHTML='<div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button><button class="pri" onclick="addUser()">+ Thêm người dùng</button></div>'+Object.keys(US).map(k=>'<div class="card"><div><span class="ma">'+esc(US[k].name)+'</span><span class="tag">'+({admin:'admin',nv:'nhân viên',xem:'người xem'}[roleOf(US[k])])+'</span></div><div class="act"><button onclick="addUser(\''+k+'\')">Sửa / đổi PIN</button>'+(US[k].admin?'':'<button onclick="xoaUser(\''+k+'\')">Xóa</button>')+'</div></div>').join('')}
+function addUser(k){editUser=k||null;$('u_n').value=k?US[k].name:'';$('u_p').value='';$('u_r').value=k&&US[k].role||'nv';$('u_r').disabled=!!(k&&US[k].admin);$('udlg').showModal()}
+function luuUser(){var n=$('u_n').value.trim(),p=$('u_p').value;if(!n||(p&&!/^\d{4,8}$/.test(p))||(!editUser&&!p)){alert('Cần tên và PIN 4-8 số');return}
+ if(editUser){var u={name:n};if(!US[editUser].admin)u.role=$('u_r').value;if(p)u.pin=hash(p);R.child('users/'+editUser).update(u);if(editUser==me.id&&p)dangxuat()}else R.child('users').push({name:n,pin:hash(p),admin:false,role:$('u_r').value});$('udlg').close()}
+function xoaUser(k){if(confirm('Xóa '+US[k].name+'?'))R.child('users/'+k).remove()}
+</script></body></html>
