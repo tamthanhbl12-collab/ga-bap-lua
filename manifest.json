@@ -2,7 +2,7 @@
  "name": "Gà - Bắp - Lúa (Sóc Trăng)",
  "short_name": "Gà Bắp Lúa",
  "start_url": "./index.html",
- "display": "standalone",
+ "display": "browser",
  "background_color": "#1b6b3a",
  "theme_color": "#1b6b3a",
  "icons": [
