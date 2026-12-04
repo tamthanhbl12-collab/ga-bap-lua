@@ -26,8 +26,8 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 <main>
 <div id="lock">Vui lòng đăng nhập để xem.</div>
 <div id="app" class="hide">
-<div class="row" style="margin-bottom:8px"><button id="bAdd" class="pri" onclick="edit()">+ Thêm</button><button onclick="tab('ls')">🕘 Lịch sử</button><button id="bX" onclick="xuat()">⬇ Xuất file</button><button id="bN" class="hide" onclick="$('f').click()">⬆ Nhập file</button><input type="file" id="f" hidden accept=".json" onchange="nhap(this)"><button id="bU" class="hide" onclick="tab('us')">👤 Người dùng</button><button id="bP" class="hide" onclick="$('pdlg').showModal()">🔑 Đổi mật khẩu</button><button onclick="auth.signOut()">Đăng xuất</button><span id="dem" style="align-self:center;color:#666"></span></div>
-<div id="ds"></div><div id="lsv" class="hide"></div><div id="usv" class="hide"></div></div></main>
+<div class="row" style="margin-bottom:8px"><button id="bAdd" class="pri" onclick="edit()">+ Thêm</button><button id="bL" onclick="tab('ls')">🕘 Lịch sử</button><button id="bG" class="hide" onclick="tab('gm')">💲 Giá mối</button><button id="bX" onclick="xuat()">⬇ Xuất file</button><button id="bN" class="hide" onclick="$('f').click()">⬆ Nhập file</button><input type="file" id="f" hidden accept=".json" onchange="nhap(this)"><button id="bU" class="hide" onclick="tab('us')">👤 Người dùng</button><button id="bP" class="hide" onclick="$('pdlg').showModal()">🔑 Đổi mật khẩu</button><button onclick="auth.signOut()">Đăng xuất</button><span id="dem" style="align-self:center;color:#666"></span></div>
+<div id="ds"></div><div id="gmv" class="hide"></div><div id="lsv" class="hide"></div><div id="usv" class="hide"></div></div></main>
 
 <dialog id="login"><b>Đăng nhập</b>
 <div class="tabs"><button data-lt="pw" class="on">🔑 Mật khẩu</button><button data-lt="ph">📱 Số điện thoại</button><button data-lt="gg">Google</button></div>
@@ -50,16 +50,17 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 <div class="row" style="margin-top:12px"><button class="pri" onclick="luu()">Lưu</button><button onclick="dlg.close()">Hủy</button></div></dialog>
 <dialog id="udlg"><b>Thêm người dùng</b><label>Cách đăng nhập của người này</label><select id="u_t" onchange="utype()"><option value="g">Gmail (Google)</option><option value="p">Số điện thoại (SMS)</option><option value="u">Tên đăng nhập + mật khẩu</option></select>
 <label id="u_l">Gmail</label><input id="u_m" autocapitalize="none"><div id="u_pw"><label>Mật khẩu (từ 6 ký tự)</label><div class="pw"><input id="u_p" type="password"><button type="button" class="eye" onclick="eye(this)">👁</button></div></div>
-<label>Tên hiển thị</label><input id="u_d"><label>Quyền</label><select id="u_r"><option value="nv">Nhân viên (xem + cập nhật)</option><option value="xem">Người xem (chỉ xem + xuất file)</option></select><div id="u_msg" class="msg"></div>
+<label>Tên hiển thị</label><input id="u_d"><label>Quyền</label><select id="u_r"><option value="nv">Nhân viên (xem + cập nhật)</option><option value="xem">Người xem (xem giá gốc + xuất file)</option><option value="moi">Mối (chỉ xem giá riêng của mình)</option></select><div id="u_msg" class="msg"></div>
 <div class="row" style="margin-top:12px"><button class="pri" onclick="luuUser()">Thêm</button><button onclick="udlg.close()">Hủy</button></div></dialog>
 
 <script>
 var SEED=[{"ma": "H322 ST", "ten": "Gà đẻ từ 1ngày - 8 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 286100}, {"ma": "H333 ST", "ten": "Gà hậu bị 9-17 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 272600}, {"ma": "H355 ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 16.0, "gia": 265100}, {"ma": "H355SR ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 275100}, {"ma": "H210 ST", "ten": "Gà thịt từ 1 - 21 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 21.0, "gia": 304571}, {"ma": "V220 ST", "ten": "Gà thịt từ 22 - 42 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 298693}, {"ma": "H6280 ST", "ten": "Gà siêu thịt từ 1 - 10ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 319121}, {"ma": "V6380 ST", "ten": "Gà siêu thịt từ 11 - 24ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 309043}, {"ma": "H6270 ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 20.0, "gia": 55201}, {"ma": "H6270-R ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 20.0, "gia": 264908}, {"ma": "V6370 ST", "ten": "Gà thịt từ 29 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 257633}, {"ma": "V6470-R ST", "ten": "Gà lông màu từ 1 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 15.0, "gia": 218000}, {"ma": "V6666R 1kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 1.0, "dam": 21.0, "gia": 25950}, {"ma": "V6666R 2kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 2.0, "dam": 21.0, "gia": 51400}, {"ma": "V6666R 5kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 21.0, "gia": 127340}, {"ma": "C0011 ST", "ten": "Bắp 6mm", "nhom": "Bắp", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 215000}];
 var CFG={apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'};
-var $=i=>document.getElementById(i),nhom='',SP={},US={},LS={},me=null,editKey=null,view='sp',R,auth,offs=[],pend={on:false},conf=null,recap=null;
+var $=i=>document.getElementById(i),nhom='',SP={},US={},LS={},me=null,editKey=null,view='sp',R,auth,offs=[],pend={on:false},conf=null,recap=null,GIA={},GM={},GMA={},gmSel=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fm(n){return(n||0).toLocaleString('vi-VN')+'đ'}
-function canEdit(){return me&&me.role!='xem'}
+function canEdit(){return me&&(me.role=='admin'||me.role=='nv')}
+var ROLEN={admin:'admin',nv:'nhân viên',xem:'người xem',moi:'mối'};
 function eye(b){var i=b.parentNode.querySelector('input');i.type=i.type=='password'?'text':'password';b.textContent=i.type=='password'?'👁':'🙈'}
 function uname(n){return String(n||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')}
 function mailOf(n){return uname(n)+'@gbl.app'}
@@ -97,13 +98,15 @@ function xacNhan(){if(!conf)return;$('l_msg').textContent='';conf.confirm($('ph_
 function enter(key,p,u){me={id:key,name:p.name||key,role:p.role,pw:u.providerData[0].providerId=='password'};
  if($('login').open)$('login').close();if($('noacc').open)$('noacc').close();
  $('lock').classList.add('hide');$('app').classList.remove('hide');
- $('who').textContent='👤 '+me.name+' ('+({admin:'admin',nv:'nhân viên',xem:'người xem'}[me.role])+')';
- $('bU').classList.toggle('hide',me.role!='admin');$('bN').classList.toggle('hide',me.role!='admin');$('bAdd').classList.toggle('hide',!canEdit());$('bP').classList.toggle('hide',!me.pw);
+ $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';
+ $('bU').classList.toggle('hide',me.role!='admin');$('bN').classList.toggle('hide',me.role!='admin');$('bAdd').classList.toggle('hide',!canEdit());$('bG').classList.toggle('hide',!canEdit());$('bL').classList.toggle('hide',me.role=='moi');$('bX').classList.toggle('hide',me.role=='moi');$('bP').classList.toggle('hide',!me.pw);
  function on(ref,fn){ref.on('value',fn,showErr);offs.push(()=>ref.off('value',fn))}
  on(R.child('sp'),s=>{SP=s.val()||{};draw()});
- on(R.child('users'),s=>{US=s.val()||{};if(view=='us')drawUs()});
- on(R.child('lichsu').limitToLast(300),s=>{LS=s.val()||{};if(view=='ls')drawLs()});tab('sp')}
-function seedAndEnter(key,rec,u){var o={};SEED.forEach((x,i)=>o['s'+i]=x);return R.child('sp').set(o).then(function(){pend.on=false;enter(key,rec,u)})}
+ if(me.role=='moi'){on(R.child('giamoi/'+me.id),s=>{GM=s.val()||{};draw()})}
+ else{on(R.child('gia'),s=>{GIA=s.val()||{};draw()});on(R.child('lichsu').limitToLast(300),s=>{LS=s.val()||{};if(view=='ls')drawLs()});
+  if(canEdit()){on(R.child('users'),s=>{US=s.val()||{};if(view=='us')drawUs();if(view=='gm')drawGm()});on(R.child('giamoi'),s=>{GMA=s.val()||{};if(view=='gm')drawGm()})}}
+ tab('sp')}
+function seedAndEnter(key,rec,u){var o={},g={};SEED.forEach((x,i)=>{var y=Object.assign({},x);g['s'+i]=y.gia||0;delete y.gia;o['s'+i]=y});return R.update({sp:o,gia:g}).then(function(){pend.on=false;enter(key,rec,u)})}
 function taoadmin(){var u=auth.currentUser;if(!u)return;var key=keyFor(u),name=u.displayName||labelFor(u),rec={id:labelFor(u),type:key[0],name:name,role:'admin'};pend.on=true;$('na_msg').textContent='';
  R.child('users/'+key).set(rec).then(()=>seedAndEnter(key,rec,u),function(){pend.on=false;$('na_msg').textContent='Đã có người trong danh sách nên không tạo admin mới được. Hãy nhờ admin thêm tài khoản của anh/chị.'})}
 function taoadminPass(){var n=uname($('s_n').value),p=$('s_p').value;$('s_msg').textContent='';if(!n){$('s_msg').textContent='Nhập tên đăng nhập';return}
@@ -115,30 +118,45 @@ function doimk(){var o=$('p_o').value,n=$('p_n').value,u=auth.currentUser;$('p_m
  u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o)).then(()=>u.updatePassword(n)).then(()=>{$('pdlg').close();$('p_o').value=$('p_n').value='';alert('Đã đổi mật khẩu')}).catch(e=>$('p_msg').textContent=vnErr(e))}
 function log(act,ma,ten,truoc,sau){R.child('lichsu').push({t:Date.now(),u:me.name,act:act,ma:ma,ten:ten||'',truoc:truoc||null,sau:sau||null})}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nhom=b.dataset.n;document.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x==b));tab('sp')});
-function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classList.toggle('hide',v!='ls');$('usv').classList.toggle('hide',v!='us');$('bar').classList.toggle('hide',v!='sp');
- if(v=='ls')drawLs();else if(v=='us')drawUs();else draw()}
+function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classList.toggle('hide',v!='ls');$('gmv').classList.toggle('hide',v!='gm');$('usv').classList.toggle('hide',v!='us');$('bar').classList.toggle('hide',v!='sp');
+ if(v=='ls')drawLs();else if(v=='us')drawUs();else if(v=='gm')drawGm();else draw()}
 function draw(){if(view!='sp'||!me)return;var q=$('q').value.toLowerCase();
  var L=Object.keys(SP).map(k=>[k,SP[k]]).filter(([k,x])=>(!nhom||x.nhom==nhom)&&(x.ma+' '+x.ten).toLowerCase().includes(q));
  $('dem').textContent=L.length+' mục';
- $('ds').innerHTML=L.map(([k,x])=>'<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><span class="tag">'+esc(x.nhom)+'</span><div class="ten">'+esc(x.ten)+'</div></div><div><div class="gia">'+fm(x.gia)+'<div class="sub">'+(x.bao?x.bao+'kg/bao':'')+(x.dam?' · đạm '+x.dam+'%':'')+'</div></div><div class="act">'+(canEdit()?'<button onclick="edit(\''+k+'\')">Sửa</button>':'')+(me.role=='admin'?'<button onclick="xoa(\''+k+'\')">Xóa</button>':'')+'</div></div></div>').join('')||'<p style="text-align:center;color:#888">Chưa có mục nào.</p>'}
-function edit(k){if(!canEdit())return;editKey=k||null;var x=k?SP[k]:{ma:'',ten:'',nhom:nhom||'Gà',gia:'',bao:25,dam:0};
+ $('ds').innerHTML=L.map(([k,x])=>'<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><span class="tag">'+esc(x.nhom)+'</span><div class="ten">'+esc(x.ten)+'</div></div><div><div class="gia">'+(me.role=='moi'?(GM[k]!=null?fm(GM[k]):'<span style="font-size:13px;color:#888">Liên hệ</span>'):fm(GIA[k]))+'<div class="sub">'+(x.bao?x.bao+'kg/bao':'')+(x.dam?' · đạm '+x.dam+'%':'')+'</div></div><div class="act">'+(canEdit()?'<button onclick="edit(\''+k+'\')">Sửa</button>':'')+(me.role=='admin'?'<button onclick="xoa(\''+k+'\')">Xóa</button>':'')+'</div></div></div>').join('')||'<p style="text-align:center;color:#888">Chưa có mục nào.</p>'}
+function edit(k){if(!canEdit())return;editKey=k||null;var x=k?Object.assign({gia:GIA[k]},SP[k]):{ma:'',ten:'',nhom:nhom||'Gà',gia:'',bao:25,dam:0};
  ['ma','ten','nhom','gia','bao','dam'].forEach(f=>$('e_'+f).value=x[f]==null?'':x[f]);$('dlg').showModal()}
 function luu(){if(!canEdit())return;var x={kho:'ST'};['ma','ten','nhom'].forEach(f=>x[f]=$('e_'+f).value.trim());['gia','bao','dam'].forEach(f=>x[f]=+$('e_'+f).value||0);
  if(!x.ma&&!x.ten)return;
- if(editKey){var o=SP[editKey],a={},b={};['ma','ten','nhom','gia','bao','dam'].forEach(f=>{if(o[f]!=x[f]){a[f]=o[f];b[f]=x[f]}});
-  if(Object.keys(a).length){R.child('sp/'+editKey).set(x).then(()=>log('sua',x.ma,x.ten,a,b)).catch(showErr)}}
- else{R.child('sp').push(x).then(()=>log('them',x.ma,x.ten,null,x)).catch(showErr)}
+ var g=x.gia;delete x.gia;
+ if(editKey){var o=Object.assign({gia:GIA[editKey]},SP[editKey]),a={},b={},y=Object.assign({gia:g},x);['ma','ten','nhom','gia','bao','dam'].forEach(f=>{if(o[f]!=y[f]){a[f]=o[f];b[f]=y[f]}});
+  if(Object.keys(a).length){var up={};up['sp/'+editKey]=x;up['gia/'+editKey]=g;R.update(up).then(()=>log('sua',x.ma,x.ten,a,b)).catch(showErr)}}
+ else{var nk=R.child('sp').push().key,up2={};up2['sp/'+nk]=x;up2['gia/'+nk]=g;R.update(up2).then(()=>log('them',x.ma,x.ten,null,Object.assign({gia:g},x))).catch(showErr)}
  $('dlg').close()}
-function xoa(k){var x=SP[k];if(me.role=='admin'&&confirm('Xóa '+x.ma+'?')){R.child('sp/'+k).remove().then(()=>log('xoa',x.ma,x.ten,x,null)).catch(showErr)}}
-function xuat(){if(!me)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(SP))],{type:'application/json'}));a.download='ga-bap-lua-ST.json';a.click()}
+function xoa(k){var x=SP[k];if(me.role=='admin'&&confirm('Xóa '+x.ma+'?')){var up={};up['sp/'+k]=null;up['gia/'+k]=null;R.update(up).then(()=>log('xoa',x.ma,x.ten,Object.assign({gia:GIA[k]},x),null)).catch(showErr)}}
+function xuat(){if(!me)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.keys(SP).map(k=>Object.assign({gia:GIA[k]||0},SP[k])))],{type:'application/json'}));a.download='ga-bap-lua-ST.json';a.click()}
 function nhap(el){if(!me||me.role!='admin')return;var r=new FileReader();r.onload=()=>{try{var j=JSON.parse(r.result);if(!Array.isArray(j))throw 0;
- if(!confirm('Nhập '+j.length+' mục, thay toàn bộ danh sách hiện tại?'))return;var o={};j.forEach((x,i)=>o['i'+Date.now()+'_'+i]=x);R.child('sp').set(o).then(()=>log('nhap','file','Nhập '+j.length+' mục',null,null)).catch(showErr)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
+ if(!confirm('Nhập '+j.length+' mục, thay toàn bộ danh sách hiện tại?'))return;var o={},g={};j.forEach((x,i)=>{var id='i'+Date.now()+'_'+i,y=Object.assign({},x);g[id]=+y.gia||0;delete y.gia;o[id]=y});R.update({sp:null,gia:null}).then(()=>R.update({sp:o,gia:g})).then(()=>log('nhap','file','Nhập '+j.length+' mục',null,null)).catch(showErr)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
 var TEN={ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
 function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
 function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
- $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+(l.act=='sua'?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
+ $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file',gia_moi:'đặt giá mối'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+((l.act=='sua'||l.act=='gia_moi')?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
 var TYPEN={g:'Gmail',p:'SMS',u:'Mật khẩu'};
-function drawUs(){$('usv').innerHTML='<div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button><button class="pri" onclick="openU()">+ Thêm người dùng</button></div>'+Object.keys(US).map(k=>'<div class="card"><div><span class="ma">'+esc(US[k].name)+'</span><span class="tag">'+({admin:'admin',nv:'nhân viên',xem:'người xem'}[US[k].role])+'</span><span class="tag">'+(TYPEN[k[0]]||'')+'</span><div class="ten">'+esc(US[k].id||k)+'</div></div><div class="act">'+(US[k].role=='admin'?'':'<button onclick="xoaUser(\''+k+'\')">Thu hồi quyền</button>')+'</div></div>').join('')+'<p style="font-size:12px;color:#777">Mỗi cách đăng nhập là một dòng riêng. Một người muốn dùng cả Gmail và số điện thoại thì thêm hai dòng.</p>'}
+function drawUs(){$('usv').innerHTML='<div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button><button class="pri" onclick="openU()">+ Thêm người dùng</button></div>'+Object.keys(US).map(k=>'<div class="card"><div><span class="ma">'+esc(US[k].name)+'</span><span class="tag">'+ROLEN[US[k].role]+'</span><span class="tag">'+(TYPEN[k[0]]||'')+'</span><div class="ten">'+esc(US[k].id||k)+'</div></div><div class="act">'+(US[k].role=='admin'?'':'<button onclick="xoaUser(\''+k+'\')">Thu hồi quyền</button>')+'</div></div>').join('')+'<p style="font-size:12px;color:#777">Mỗi cách đăng nhập là một dòng riêng. Một người muốn dùng cả Gmail và số điện thoại thì thêm hai dòng.</p>'}
+
+function setGm(u,k,v){v=+v;var p=GMA[u]&&GMA[u][k],o=(p!=null?p:0);if(v==o)return;var ref=R.child('giamoi/'+u+'/'+k);(v>0?ref.set(v):ref.remove()).then(()=>log('gia_moi',SP[k].ma,'cho '+US[u].name+' · '+SP[k].ten,{gia:p!=null?p:'—'},{gia:v>0?v:'—'})).catch(showErr)}
+function bulkGm(){var u=gmSel,n=+$('gm_n').value,m=$('gm_m').value;if(!u||!(n>=0)||!confirm('Đặt giá cho '+US[u].name+' = giá gốc trừ '+n+(m=='pct'?'%':'đ')+' cho TẤT CẢ sản phẩm đang hiện? Giá riêng cũ của các sản phẩm đó sẽ bị ghi đè.'))return;
+ var up={};visGm().forEach(k=>{var b=GIA[k]||0,v=m=='pct'?Math.round(b*(1-n/100)):b-n;up[k]=v>0?v:null});
+ R.child('giamoi/'+u).update(up).then(()=>log('gia_moi','nhiều mục','cho '+US[u].name+': giá gốc trừ '+n+(m=='pct'?'%':'đ'),null,null)).catch(showErr)}
+function visGm(){var q=($('gm_q')?$('gm_q').value:'').toLowerCase();return Object.keys(SP).filter(k=>(!nhom||SP[k].nhom==nhom)&&(SP[k].ma+' '+SP[k].ten).toLowerCase().includes(q))}
+function drawGm(){var ms=Object.keys(US).filter(k=>US[k].role=='moi');if(!gmSel||!US[gmSel])gmSel=ms[0]||null;
+ var h='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>';
+ if(!ms.length){$('gmv').innerHTML=h+'<p style="color:#777">Chưa có mối nào. Admin vào mục Người dùng, thêm người với quyền "Mối".</p>';return}
+ var keep=$('gm_q')?$('gm_q').value:'';
+ h+='<div class="row" style="margin-bottom:8px"><select id="gm_u" onchange="gmSel=this.value;drawGm()" style="flex:1">'+ms.map(k=>'<option value="'+k+'"'+(k==gmSel?' selected':'')+'>'+esc(US[k].name)+'</option>').join('')+'</select><input id="gm_q" placeholder="Tìm sản phẩm..." oninput="drawGmRows()" value="'+esc(keep)+'" style="flex:1"></div>'
+ +'<div class="row" style="margin-bottom:8px;align-items:center"><span style="font-size:13px">Đặt hàng loạt: giá gốc trừ</span><input id="gm_n" type="number" min="0" value="0" style="width:90px"><select id="gm_m"><option value="d">đ</option><option value="pct">%</option></select><button onclick="bulkGm()">Áp dụng cho các mục đang hiện</button></div><div id="gm_rows"></div>';
+ $('gmv').innerHTML=h;drawGmRows()}
+function drawGmRows(){var u=gmSel,g=GMA[u]||{};$('gm_rows').innerHTML=visGm().map(k=>{var x=SP[k];return '<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><div class="ten">'+esc(x.ten)+' · giá gốc '+fm(GIA[k])+'</div></div><div><input type="number" value="'+(g[k]!=null?g[k]:'')+'" placeholder="Liên hệ" style="width:120px;text-align:right" onchange="setGm(\''+u+'\',\''+k+'\',this.value)"></div></div>'}).join('')||'<p style="color:#888;text-align:center">Không có sản phẩm.</p>'}
 function openU(){['u_m','u_d','u_p'].forEach(i=>$(i).value='');$('u_msg').textContent='';$('u_t').value='g';utype();$('udlg').showModal()}
 function utype(){var t=$('u_t').value;$('u_l').textContent={g:'Gmail',p:'Số điện thoại (ví dụ 0912345678)',u:'Tên đăng nhập (chữ thường, không dấu)'}[t];$('u_pw').classList.toggle('hide',t!='u')}
 function luuUser(){var t=$('u_t').value,v=$('u_m').value.trim(),d=$('u_d').value.trim(),r=$('u_r').value,id,key;$('u_msg').textContent='';
