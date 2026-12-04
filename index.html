@@ -24,42 +24,47 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 <main>
 <div id="lock">Vui lòng đăng nhập để xem.</div>
 <div id="app" class="hide">
-<div class="row" style="margin-bottom:8px"><button id="bAdd" class="pri" onclick="edit()">+ Thêm</button><button onclick="tab('ls')">🕘 Lịch sử</button><button id="bX" onclick="xuat()">⬇ Xuất file</button><button id="bN" class="hide" onclick="$('f').click()">⬆ Nhập file</button><input type="file" id="f" hidden accept=".json" onchange="nhap(this)"><button id="bU" class="hide" onclick="tab('us')">👤 Người dùng</button><button onclick="$('pdlg').showModal()">🔑 Đổi mật khẩu</button><button onclick="auth.signOut()">Đăng xuất</button><span id="dem" style="align-self:center;color:#666"></span></div>
+<div class="row" style="margin-bottom:8px"><button id="bAdd" class="pri" onclick="edit()">+ Thêm</button><button onclick="tab('ls')">🕘 Lịch sử</button><button id="bX" onclick="xuat()">⬇ Xuất file</button><button id="bN" class="hide" onclick="$('f').click()">⬆ Nhập file</button><input type="file" id="f" hidden accept=".json" onchange="nhap(this)"><button id="bU" class="hide" onclick="tab('us')">👤 Người dùng</button><button onclick="auth.signOut()">Đăng xuất</button><span id="dem" style="align-self:center;color:#666"></span></div>
 <div id="ds"></div><div id="lsv" class="hide"></div><div id="usv" class="hide"></div></div></main>
 
-<dialog id="login"><b>Đăng nhập</b><label>Tên đăng nhập</label><input id="l_u" autocapitalize="none" autocomplete="username"><label>Mật khẩu</label><input id="l_p" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')dangnhap()">
-<div id="l_msg" class="msg"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="dangnhap()">Vào</button><button onclick="$('login').close();$('setup').showModal()" style="font-size:12px">Lần đầu: tạo admin</button></div></dialog>
-<dialog id="setup"><b>Tạo tài khoản admin chính</b><p style="font-size:13px">Chỉ dùng một lần, khi chưa có ai. Nếu đã có người dùng, thao tác này sẽ bị từ chối.</p><label>Tên đăng nhập (chữ thường, không dấu)</label><input id="s_n" autocapitalize="none"><label>Mật khẩu (từ 6 ký tự)</label><input id="s_p" type="password">
-<div id="s_msg" class="msg"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="taoadmin()">Tạo</button><button onclick="$('setup').close();$('login').showModal()">Hủy</button></div></dialog>
-<dialog id="pdlg"><b>Đổi mật khẩu của tôi</b><label>Mật khẩu hiện tại</label><input id="p_o" type="password"><label>Mật khẩu mới (từ 6 ký tự)</label><input id="p_n" type="password"><div id="p_msg" class="msg"></div>
-<div class="row" style="margin-top:12px"><button class="pri" onclick="doimk()">Đổi</button><button onclick="$('pdlg').close()">Hủy</button></div></dialog>
+<dialog id="login"><b>Đăng nhập</b><p style="font-size:13px;color:#555">Dùng tài khoản Gmail đã được admin cho phép.</p>
+<div id="l_msg" class="msg"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="dangnhap()">Đăng nhập bằng Google</button></div></dialog>
+<dialog id="noacc"><b>Chưa được cấp quyền</b><p style="font-size:13px">Tài khoản <b id="na_mail"></b> chưa có trong danh sách. Hãy nhờ admin thêm Gmail này.</p>
+<p style="font-size:12px;color:#777">Nếu đây là lần đầu dùng app và anh/chị là chủ, bấm "Tôi là admin đầu tiên". Nút này chỉ có tác dụng khi chưa có ai trong danh sách.</p><div id="na_msg" class="msg"></div>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="taoadmin()">Tôi là admin đầu tiên</button><button onclick="auth.signOut()">Đăng xuất</button></div></dialog>
 <dialog id="dlg"><b>Sản phẩm</b><label>Mã</label><input id="e_ma"><label>Tên</label><input id="e_ten"><label>Nhóm</label><select id="e_nhom"><option>Gà</option><option>Bắp</option><option>Lúa</option></select>
 <label>Giá bán (đ)</label><input id="e_gia" type="number"><label>Quy cách (kg/bao)</label><input id="e_bao" type="number"><label>Đạm (%)</label><input id="e_dam" type="number">
 <div class="row" style="margin-top:12px"><button class="pri" onclick="luu()">Lưu</button><button onclick="dlg.close()">Hủy</button></div></dialog>
-<dialog id="udlg"><b>Thêm người dùng</b><label>Tên đăng nhập (chữ thường, không dấu)</label><input id="u_n" autocapitalize="none"><label>Tên hiển thị</label><input id="u_d"><label>Mật khẩu (từ 6 ký tự)</label><input id="u_p" type="text">
+<dialog id="udlg"><b>Thêm người dùng</b><label>Gmail</label><input id="u_m" type="email" autocapitalize="none" placeholder="ten@gmail.com"><label>Tên hiển thị</label><input id="u_d">
 <label>Quyền</label><select id="u_r"><option value="nv">Nhân viên (xem + cập nhật)</option><option value="xem">Người xem (chỉ xem + xuất file)</option></select><div id="u_msg" class="msg"></div>
-<div class="row" style="margin-top:12px"><button class="pri" onclick="luuUser()">Tạo</button><button onclick="udlg.close()">Hủy</button></div></dialog>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="luuUser()">Thêm</button><button onclick="udlg.close()">Hủy</button></div></dialog>
 
 <script>
 var SEED=[{"ma": "H322 ST", "ten": "Gà đẻ từ 1ngày - 8 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 286100}, {"ma": "H333 ST", "ten": "Gà hậu bị 9-17 tuần", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 272600}, {"ma": "H355 ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 16.0, "gia": 265100}, {"ma": "H355SR ST", "ten": "Gà đẻ từ sơ sản đến đào thải", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 275100}, {"ma": "H210 ST", "ten": "Gà thịt từ 1 - 21 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 21.0, "gia": 304571}, {"ma": "V220 ST", "ten": "Gà thịt từ 22 - 42 ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 19.0, "gia": 298693}, {"ma": "H6280 ST", "ten": "Gà siêu thịt từ 1 - 10ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 319121}, {"ma": "V6380 ST", "ten": "Gà siêu thịt từ 11 - 24ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 309043}, {"ma": "H6270 ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 20.0, "gia": 55201}, {"ma": "H6270-R ST", "ten": "Gà thịt từ 1 - 28ngày", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 20.0, "gia": 264908}, {"ma": "V6370 ST", "ten": "Gà thịt từ 29 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 18.0, "gia": 257633}, {"ma": "V6470-R ST", "ten": "Gà lông màu từ 1 ngày - xuất chuồng", "nhom": "Gà", "kho": "ST", "bao": 25.0, "dam": 15.0, "gia": 218000}, {"ma": "V6666R 1kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 1.0, "dam": 21.0, "gia": 25950}, {"ma": "V6666R 2kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 2.0, "dam": 21.0, "gia": 51400}, {"ma": "V6666R 5kg ST", "ten": "Thức ăn hỗn hợp cho gà đá, gà chọi", "nhom": "Gà", "kho": "ST", "bao": 5.0, "dam": 21.0, "gia": 127340}, {"ma": "C0011 ST", "ten": "Bắp 6mm", "nhom": "Bắp", "kho": "ST", "bao": 25.0, "dam": 0.0, "gia": 215000}];
 var CFG={apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'};
-var $=i=>document.getElementById(i),nhom='',SP={},US={},LS={},me=null,editKey=null,view='sp',R,auth,offs=[];
+var $=i=>document.getElementById(i),nhom='',SP={},US={},LS={},me=null,editKey=null,view='sp',R,auth,offs=[],firstAdmin={pending:false};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fm(n){return(n||0).toLocaleString('vi-VN')+'đ'}
 function canEdit(){return me&&me.role!='xem'}
-function mail(n){return n.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@gbl.app'}
+function ekey(m){return String(m||'').trim().toLowerCase().replace(/\./g,',')}
 function showErr(e){var b=$('err');b.style.display='block';b.innerHTML='Lỗi: '+esc(e.message||e)}
-function vnErr(e){var c=e.code||'';if(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c))return'Sai tên đăng nhập hoặc mật khẩu';if(/weak-password/.test(c))return'Mật khẩu phải từ 6 ký tự';if(/email-already/.test(c))return'Tên đăng nhập đã tồn tại';if(/too-many/.test(c))return'Thử quá nhiều lần, hãy đợi ít phút';if(/operation-not-allowed/.test(c))return'Chưa bật đăng nhập Email/Password trong Firebase';if(/PERMISSION_DENIED|permission/i.test(c+e.message))return'Không có quyền thực hiện';return e.message||String(e)}
 try{firebase.initializeApp(CFG);auth=firebase.auth();R=firebase.database().ref('gabaplua')}catch(e){showErr(e)}
-if(auth)auth.onAuthStateChanged(function(u){
+if(auth){
+ auth.getRedirectResult().catch(function(e){$('l_msg').textContent=vnErr(e)});
+ auth.onAuthStateChanged(function(u){
  offs.forEach(f=>f());offs=[];me=null;SP={};US={};LS={};
- if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';if(!$('setup').open&&!$('login').open)$('login').showModal();return}
- R.child('users/'+u.uid).once('value').then(function(s){
-  if(!s.exists()){return setup.pending?0:(alert('Tài khoản này chưa được cấp quyền. Hãy nhờ admin.'),auth.signOut())}
-  enter(u.uid,s.val())},function(){alert('Không có quyền truy cập.');auth.signOut()})});
-var setup={pending:false};
-function enter(uid,p){me={id:uid,name:p.name,role:p.role};
- if($('login').open)$('login').close();if($('setup').open)$('setup').close();
+ if($('noacc').open)$('noacc').close();
+ if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';if(!$('login').open)$('login').showModal();return}
+ if($('login').open)$('login').close();
+ R.child('users/'+ekey(u.email)).once('value').then(function(s){
+  if(!s.exists()){if(!firstAdmin.pending){$('na_mail').textContent=u.email;$('na_msg').textContent='';$('noacc').showModal()}return}
+  enter(ekey(u.email),s.val())},function(){$('na_mail').textContent=u.email;$('na_msg').textContent='';$('noacc').showModal()})})}
+function vnErr(e){var c=e.code||'';if(/popup-closed|cancelled/.test(c))return'';if(/unauthorized-domain/.test(c))return'Chưa thêm tên miền github.io vào Authorized domains trong Firebase';if(/operation-not-allowed/.test(c))return'Chưa bật đăng nhập Google trong Firebase';if(/popup-blocked/.test(c))return'Trình duyệt chặn cửa sổ đăng nhập, hãy cho phép rồi thử lại';return e.message||String(e)}
+function dangnhap(){$('l_msg').textContent='';var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ auth.signInWithPopup(p).catch(function(e){
+  if(/popup-blocked|operation-not-supported|web-storage/.test(e.code||'')){auth.signInWithRedirect(p)}else $('l_msg').textContent=vnErr(e)})}
+function enter(key,p){me={id:key,name:p.name||key,role:p.role};
+ if($('login').open)$('login').close();if($('noacc').open)$('noacc').close();
  $('lock').classList.add('hide');$('app').classList.remove('hide');
  $('who').textContent='👤 '+me.name+' ('+({admin:'admin',nv:'nhân viên',xem:'người xem'}[me.role])+')';
  $('bU').classList.toggle('hide',me.role!='admin');$('bN').classList.toggle('hide',me.role!='admin');$('bAdd').classList.toggle('hide',!canEdit());
@@ -67,17 +72,10 @@ function enter(uid,p){me={id:uid,name:p.name,role:p.role};
  on(R.child('sp'),s=>{SP=s.val()||{};draw()});
  on(R.child('users'),s=>{US=s.val()||{};if(view=='us')drawUs()});
  on(R.child('lichsu').limitToLast(300),s=>{LS=s.val()||{};if(view=='ls')drawLs()});tab('sp')}
-function dangnhap(){var u=$('l_u').value,p=$('l_p').value;if(!u||!p)return;$('l_msg').textContent='';
- auth.signInWithEmailAndPassword(mail(u),p).then(()=>{$('l_p').value=''}).catch(e=>$('l_msg').textContent=vnErr(e))}
-function taoadmin(){var n=$('s_n').value,p=$('s_p').value;$('s_msg').textContent='';if(!mail(n).replace('@gbl.app','')){$('s_msg').textContent='Nhập tên đăng nhập';return}
- setup.pending=true;
- auth.createUserWithEmailAndPassword(mail(n),p).then(function(c){
-  return R.child('users/'+c.user.uid).set({name:n.trim(),role:'admin'}).then(function(){
-   var o={};SEED.forEach((x,i)=>o['s'+i]=x);return R.child('sp').set(o)}).then(function(){setup.pending=false;enter(c.user.uid,{name:n.trim(),role:'admin'})},function(){
-   setup.pending=false;$('s_msg').textContent='Đã có người dùng — không tạo được admin mới.';return c.user.delete().catch(()=>auth.signOut())})
- }).catch(e=>{setup.pending=false;$('s_msg').textContent=vnErr(e)})}
-function doimk(){var o=$('p_o').value,n=$('p_n').value,u=auth.currentUser;$('p_msg').textContent='';
- u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o)).then(()=>u.updatePassword(n)).then(()=>{$('pdlg').close();$('p_o').value=$('p_n').value='';alert('Đã đổi mật khẩu')}).catch(e=>$('p_msg').textContent=vnErr(e))}
+function taoadmin(){var u=auth.currentUser;if(!u)return;var key=ekey(u.email),name=u.displayName||u.email;firstAdmin.pending=true;$('na_msg').textContent='';
+ R.child('users/'+key).set({email:u.email.toLowerCase(),name:name,role:'admin'}).then(function(){
+  var o={};SEED.forEach((x,i)=>o['s'+i]=x);return R.child('sp').set(o)}).then(function(){firstAdmin.pending=false;enter(key,{name:name,role:'admin'})},function(){
+  firstAdmin.pending=false;$('na_msg').textContent='Đã có người trong danh sách nên không tạo admin mới được. Hãy nhờ admin thêm Gmail của anh/chị.'})}
 function log(act,ma,ten,truoc,sau){R.child('lichsu').push({t:Date.now(),u:me.name,act:act,ma:ma,ten:ten||'',truoc:truoc||null,sau:sau||null})}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nhom=b.dataset.n;document.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x==b));tab('sp')});
 function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classList.toggle('hide',v!='ls');$('usv').classList.toggle('hide',v!='us');$('bar').classList.toggle('hide',v!='sp');
@@ -102,10 +100,9 @@ var TEN={ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',k
 function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
 function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
  $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+(l.act=='sua'?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
-function drawUs(){$('usv').innerHTML='<div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button><button class="pri" onclick="$(\'u_n\').value=$(\'u_d\').value=$(\'u_p\').value=\'\';$(\'u_msg\').textContent=\'\';$(\'udlg\').showModal()">+ Thêm người dùng</button></div>'+Object.keys(US).map(k=>'<div class="card"><div><span class="ma">'+esc(US[k].name)+'</span><span class="tag">'+({admin:'admin',nv:'nhân viên',xem:'người xem'}[US[k].role])+'</span></div><div class="act">'+(US[k].role=='admin'?'':'<button onclick="xoaUser(\''+k+'\')">Thu hồi quyền</button>')+'</div></div>').join('')+'<p style="font-size:12px;color:#777">Quên mật khẩu: thu hồi quyền rồi tạo lại với tên đăng nhập khác.</p>'}
-function luuUser(){var n=$('u_n').value,d=$('u_d').value.trim()||n.trim(),p=$('u_p').value;$('u_msg').textContent='';if(!n.trim()||p.length<6){$('u_msg').textContent='Cần tên đăng nhập và mật khẩu từ 6 ký tự';return}
- var sec;try{sec=firebase.app('sec')}catch(e){sec=firebase.initializeApp(CFG,'sec')}
- sec.auth().createUserWithEmailAndPassword(mail(n),p).then(function(c){
-  return R.child('users/'+c.user.uid).set({name:d,role:$('u_r').value}).then(()=>sec.auth().signOut())}).then(()=>$('udlg').close()).catch(e=>{$('u_msg').textContent=vnErr(e);try{sec.auth().signOut()}catch(x){}})}
+function drawUs(){$('usv').innerHTML='<div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button><button class="pri" onclick="$(\'u_m\').value=$(\'u_d\').value=\'\';$(\'u_msg\').textContent=\'\';$(\'udlg\').showModal()">+ Thêm người dùng</button></div>'+Object.keys(US).map(k=>'<div class="card"><div><span class="ma">'+esc(US[k].name)+'</span><span class="tag">'+({admin:'admin',nv:'nhân viên',xem:'người xem'}[US[k].role])+'</span><div class="ten">'+esc(US[k].email||k)+'</div></div><div class="act">'+(US[k].role=='admin'?'':'<button onclick="xoaUser(\''+k+'\')">Thu hồi quyền</button>')+'</div></div>').join('')}
+function luuUser(){var m=$('u_m').value.trim().toLowerCase(),d=$('u_d').value.trim()||m;$('u_msg').textContent='';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)||/[#$\[\]\/]/.test(m)){$('u_msg').textContent='Gmail không hợp lệ';return}
+ R.child('users/'+ekey(m)).set({email:m,name:d,role:$('u_r').value}).then(()=>$('udlg').close()).catch(e=>$('u_msg').textContent=e.message)}
 function xoaUser(k){if(confirm('Thu hồi quyền của '+US[k].name+'? Họ sẽ không vào xem được nữa.'))R.child('users/'+k).remove().catch(showErr)}
 </script></body></html>
