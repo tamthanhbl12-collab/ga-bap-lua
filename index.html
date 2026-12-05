@@ -20,6 +20,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 .sw{position:relative;display:inline-block;width:50px;height:28px}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#ccd3cd;border-radius:28px;transition:.2s;cursor:pointer}.sw span:before{content:'';position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--g)}.sw input:checked+span:before{transform:translateX(22px)}.sw input:disabled+span{opacity:.45;cursor:not-allowed}
 .qt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:10px}.qt th{background:#e5f0e7;text-align:left;padding:8px 10px;font-size:13px}.qt td{padding:9px 10px;border-top:1px solid #eef2ee;vertical-align:middle}.qt td.c{text-align:center;width:70px}.qt small{color:#777}
 .cmp{overflow:auto;max-height:70vh;background:#fff;border-radius:10px}.cmp table{border-collapse:collapse;font-size:13px;min-width:100%}.cmp th,.cmp td{padding:6px 8px;border-bottom:1px solid #eef2ee;white-space:nowrap;text-align:right}.cmp th{position:sticky;top:0;background:#e5f0e7;z-index:1}.cmp td:first-child,.cmp th:first-child{text-align:left;position:sticky;left:0;background:#fff}.cmp th:first-child{background:#e5f0e7;z-index:2}
+.gh{font-weight:700;color:var(--g);margin:14px 4px 4px;font-size:14px;border-bottom:2px solid #cfe3d3;padding-bottom:2px}.gh small{font-weight:400;color:#777}
 .nv{display:none}body.isnv .nv{display:inline-block}.lnk{background:none;border:0;color:#1b6b3a;text-decoration:underline;min-height:0;padding:4px 0;font-size:13px}
 .pw{position:relative}.pw input{padding-right:44px}.pw .eye{position:absolute;right:2px;top:2px;border:0;background:none;min-height:0;height:36px;width:40px;font-size:18px;padding:0}
 </style></head><body>
@@ -27,7 +28,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 <header><h1><span>🌾 Gà · Bắp · Lúa</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><small id="who"></small><button id="bOut" class="hide" onclick="doOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></span></h1>
 <div style="margin:-4px 0 8px"><a href="https://gaolocvang.vn" style="color:#fff;font-size:13px;text-decoration:none">← Về trang chủ Gạo Lộc Vàng</a></div>
 <div class="row" id="bar"><input id="q" placeholder="Tìm mã hoặc tên..." oninput="draw()">
-<span id="gbtn" style="display:contents"></span></div><div class="row" id="subbar" style="margin-top:6px"></div></header>
+<span id="gbtn" style="display:contents"></span><select id="ctysel" class="hide" onchange="cty=this.value;draw()" style="min-width:110px"></select></div><div class="row" id="subbar" style="margin-top:6px"></div></header>
 <main>
 <div id="lock">Vui lòng đăng nhập để xem.</div>
 <div id="app" class="hide">
@@ -54,7 +55,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 <div class="row" style="margin-top:12px"><button class="nv pri" onclick="taoadmin()">Tôi là admin đầu tiên</button><button onclick="auth.signOut()">Đăng xuất</button></div></dialog>
 <dialog id="pdlg"><b>Đổi mật khẩu của tôi</b><label>Mật khẩu hiện tại</label><div class="pw"><input id="p_o" type="password"><button type="button" class="eye" onclick="eye(this)">👁</button></div><label>Mật khẩu mới (từ 6 ký tự)</label><div class="pw"><input id="p_n" type="password"><button type="button" class="eye" onclick="eye(this)">👁</button></div><div id="p_msg" class="msg"></div>
 <div class="row" style="margin-top:12px"><button class="pri" onclick="doimk()">Đổi</button><button onclick="$('pdlg').close()">Hủy</button></div></dialog>
-<dialog id="dlg"><b>Sản phẩm</b><label>Mã</label><input id="e_ma"><label>Tên</label><input id="e_ten"><label>Nhóm</label><select id="e_nhom"><option>Gà</option><option>Vịt</option><option>Heo</option><option>Thủy sản</option><option>Bò</option><option>Dê</option><option>Thỏ</option><option>Bắp</option><option>Lúa</option></select>
+<dialog id="dlg"><b>Sản phẩm</b><label>Mã</label><input id="e_ma"><label>Tên</label><input id="e_ten"><label>Công ty</label><input id="e_cty" list="ctys" placeholder="ANT"><datalist id="ctys"><option>ANT</option></datalist><label>Nhóm</label><select id="e_nhom"><option>Gà</option><option>Vịt</option><option>Heo</option><option>Thủy sản</option><option>Bò</option><option>Dê</option><option>Thỏ</option><option>Bắp</option><option>Lúa</option></select>
 <label>Giá bán (đ)</label><input id="e_gia" type="number"><label>Quy cách (kg/bao)</label><input id="e_bao" type="number"><label>Đạm (%)</label><input id="e_dam" type="number">
 <div class="row" style="margin-top:12px"><button class="pri" onclick="luu()">Lưu</button><button onclick="dlg.close()">Hủy</button></div></dialog>
 <dialog id="kdlg"><b>Thêm khách / nhân viên</b><div id="k_form"><label>Tên / cửa hàng</label><input id="k_n"><label>Số điện thoại (Zalo của khách)</label><input id="k_s" type="tel"><label>Quyền</label><select id="k_r"><option value="moi">Mối (chỉ xem giá riêng)</option><option value="xem">Người xem (giá gốc + xuất file)</option><option value="nv">Nhân viên (xem + cập nhật)</option></select><label>Email (không bắt buộc, giúp tự lấy lại mật khẩu)</label><input id="k_e" type="email" autocapitalize="none"><div id="k_msg" class="msg"></div>
@@ -74,7 +75,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function fm(n){return(n||0).toLocaleString('vi-VN')+'đ'}
 function canEdit(){return me&&(me.role=='admin'||me.role=='nv')}
 var GRP={Heo:'Gia súc',Bò:'Gia súc',Dê:'Gia súc',Thỏ:'Gia súc',Gà:'Gia cầm',Vịt:'Gia cầm','Thủy sản':'Thủy sản',Bắp:'Bắp',Lúa:'Lúa'},SUBS={'Gia súc':['Heo','Bò','Dê','Thỏ'],'Gia cầm':['Gà','Vịt']},GICON={'':'📦','Gia súc':'🐖','Gia cầm':'🐔','Thủy sản':'🐟🦐🐸🐍','Bắp':'🌽','Lúa':'🌾'},grp='';
-function mN(x){return nhom?x.nhom==nhom:(!grp||GRP[x.nhom]==grp)}
+var cty='';function co(x){return x.cty||'ANT'}
+function mN(x){return (!cty||co(x)==cty)&&(nhom?x.nhom==nhom:(!grp||GRP[x.nhom]==grp))}
 function setG(g){grp=g;nhom='';drawBar(1)}function setN(n){nhom=n;drawBar(1)}
 function drawBar(t){$('gbtn').innerHTML=['','Gia súc','Gia cầm','Thủy sản','Bắp','Lúa'].map(g=>'<button class="'+(g==grp?'on':'')+'" onclick="setG(\''+g+'\')">'+GICON[g]+' '+(g||'Tất cả')+(g=='Lúa'?' gạo':'')+'</button>').join('');
  $('subbar').innerHTML=SUBS[grp]?SUBS[grp].map(n=>'<button class="'+(n==nhom?'on':'')+'" onclick="setN(\''+(n==nhom?'':n)+'\')">'+n+'</button>').join(''):'';if(t)tab('sp')}
@@ -173,13 +175,16 @@ function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classLi
 function draw(){if(view!='sp'||!me)return;var q=$('q').value.toLowerCase();
  var L=Object.keys(SP).map(k=>[k,SP[k]]).filter(([k,x])=>(me.role!='moi'||GM[k]!=null)&&mN(x)&&(x.ma+' '+x.ten).toLowerCase().includes(q));
  $('dem').textContent=L.length+' mục';
- $('ds').innerHTML=L.map(([k,x])=>'<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><span class="tag">'+esc(x.nhom)+'</span><div class="ten">'+esc(x.ten)+'</div></div><div><div class="gia">'+(me.role=='moi'?(GM[k]>0?fm(GM[k]):'<span style="font-size:13px;color:#888">Liên hệ</span>'):(can('gia_goc')?fm(GIA[k]):''))+'<div class="sub">'+(x.bao?x.bao+'kg/bao':'')+(x.dam?' · đạm '+x.dam+'%':'')+'</div></div><div class="act">'+(can('sp_sua')?'<button onclick="edit(\''+k+'\')">Sửa</button>':'')+(me.role=='admin'?'<button onclick="xoa(\''+k+'\')">Xóa</button>':'')+'</div></div></div>').join('')||'<p style="text-align:center;color:#888">Chưa có mục nào.</p>'}
+ var cs=[...new Set(Object.keys(SP).map(k=>co(SP[k])))].sort(),cm=cs.length>1;var sl=$('ctysel');if(sl){sl.classList.toggle('hide',!cm);if(sl.options.length!=cs.length+1||!cm){sl.innerHTML='<option value="">🏢 Tất cả công ty</option>'+cs.map(c=>'<option'+(c==cty?' selected':'')+'>'+esc(c)+'</option>').join('')}}
+ function sr(x){return String(x.ma).replace(/\s*ST\s*$/,'').split(/[\s\-\/]/)[0].toUpperCase()}
+ var nc={};L.forEach(e=>{var r=co(e[1])+'|'+sr(e[1]);nc[r]=(nc[r]||0)+1});L.sort((a,b)=>co(a[1]).localeCompare(co(b[1]),'vi')||sr(a[1]).localeCompare(sr(b[1]),'vi',{numeric:true})||String(a[1].ma).localeCompare(String(b[1].ma),'vi',{numeric:true}));var pv='',pc='';
+ $('ds').innerHTML=L.map(([k,x])=>{var r=co(x)+'|'+sr(x),hd=(cm&&co(x)!=pc?'<div class="gh" style="background:#e5f0e7;padding:6px 8px;border-radius:6px;border:0">🏢 Công ty '+esc(co(x))+'</div>':'')+((r!=pv&&nc[r]>1)?'<div class="gh">Dòng '+esc(sr(x))+' <small>· '+nc[r]+' mã</small></div>':'');pv=r;pc=co(x);return hd+'<div class="card"><div><span class="ma">'+esc(x.ma)+'</span><span class="tag">'+esc(x.nhom)+'</span>'+(cm?'<span class="tag">'+esc(co(x))+'</span>':'')+'<div class="ten">'+esc(x.ten)+'</div></div><div><div class="gia">'+(me.role=='moi'?(GM[k]>0?fm(GM[k]):'<span style="font-size:13px;color:#888">Liên hệ</span>'):(can('gia_goc')?fm(GIA[k]):''))+'<div class="sub">'+(x.bao?x.bao+'kg/bao':'')+(x.dam?' · đạm '+x.dam+'%':'')+'</div></div><div class="act">'+(can('sp_sua')?'<button onclick="edit(\''+k+'\')">Sửa</button>':'')+(me.role=='admin'?'<button onclick="xoa(\''+k+'\')">Xóa</button>':'')+'</div></div></div>'}).join('')||'<p style="text-align:center;color:#888">Chưa có mục nào.</p>'}
 function edit(k){if(k?!can('sp_sua'):!can('sp_them'))return;editKey=k||null;var x=k?Object.assign({gia:GIA[k]},SP[k]):{ma:'',ten:'',nhom:nhom||'Gà',gia:'',bao:25,dam:0};
- ['ma','ten','nhom','gia','bao','dam'].forEach(f=>$('e_'+f).value=x[f]==null?'':x[f]);$('dlg').showModal()}
-function luu(){if(!(editKey?can('sp_sua'):can('sp_them')))return;var x={kho:'ST'};['ma','ten','nhom'].forEach(f=>x[f]=$('e_'+f).value.trim());['gia','bao','dam'].forEach(f=>x[f]=+$('e_'+f).value||0);
+ ['ma','ten','nhom','gia','bao','dam'].forEach(f=>$('e_'+f).value=x[f]==null?'':x[f]);$('e_cty').value=x.cty||'ANT';$('dlg').showModal()}
+function luu(){if(!(editKey?can('sp_sua'):can('sp_them')))return;var x={kho:'ST'};['ma','ten','nhom'].forEach(f=>x[f]=$('e_'+f).value.trim());x.cty=$('e_cty').value.trim()||'ANT';['gia','bao','dam'].forEach(f=>x[f]=+$('e_'+f).value||0);
  if(!x.ma&&!x.ten)return;
  var g=x.gia;delete x.gia;
- if(editKey){var o=Object.assign({gia:GIA[editKey]},SP[editKey]),a={},b={},y=Object.assign({gia:g},x);['ma','ten','nhom','gia','bao','dam'].forEach(f=>{if(o[f]!=y[f]){a[f]=o[f];b[f]=y[f]}});
+ if(editKey){var o=Object.assign({gia:GIA[editKey]},SP[editKey]),a={},b={},y=Object.assign({gia:g},x);['ma','ten','nhom','gia','bao','dam','cty'].forEach(f=>{if((o[f]==null&&f=='cty'?'ANT':o[f])!=y[f]){a[f]=o[f];b[f]=y[f]}});
   if(Object.keys(a).length){var up={};up['sp/'+editKey]=x;up['gia/'+editKey]=g;R.update(up).then(()=>log('sua',x.ma,x.ten,a,b)).catch(showErr)}}
  else{var nk=R.child('sp').push().key,up2={};up2['sp/'+nk]=x;up2['gia/'+nk]=g;R.update(up2).then(()=>log('them',x.ma,x.ten,null,Object.assign({gia:g},x))).catch(showErr)}
  $('dlg').close()}
@@ -189,7 +194,7 @@ function nhap(el){if(!me||me.role!='admin')return;var r=new FileReader();r.onloa
  if(!confirm('Nhập '+j.length+' mục? Trùng mã thì cập nhật, mã mới thì thêm. Không xóa mục nào.'))return;var by={};Object.keys(SP).forEach(k=>by[SP[k].ma]=k);var up={},n1=0,n2=0;
  j.forEach(x=>{var y=Object.assign({kho:'ST'},x),g=+y.gia||0;delete y.gia;var k=by[y.ma];if(k)n2++;else{k=R.child('sp').push().key;n1++}up['sp/'+k]=y;up['gia/'+k]=g});
  R.update(up).then(()=>{log('nhap','file','Nhập: thêm '+n1+', cập nhật '+n2,null,null);alert('Xong: thêm '+n1+' mục, cập nhật '+n2+' mục')}).catch(showErr)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
-var TEN={ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
+var TEN={cty:'Công ty',ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
 function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
 function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
  $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file',gia_moi:'đặt giá mối',quyen:'đổi quyền của'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+((l.act=='sua'||l.act=='gia_moi')?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
