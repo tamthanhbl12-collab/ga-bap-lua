@@ -21,7 +21,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 .pw{position:relative}.pw input{padding-right:44px}.pw .eye{position:absolute;right:2px;top:2px;border:0;background:none;min-height:0;height:36px;width:40px;font-size:18px;padding:0}
 </style></head><body>
 <div id="err"></div>
-<header><h1><span>🌾 Gà · Bắp · Lúa</span><small id="who"></small></h1>
+<header><h1><span>🌾 Gà · Bắp · Lúa</span><small id="who"></small><button id="bOut" class="hide" onclick="auth.signOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></h1>
 <div style="margin:-4px 0 8px"><a href="https://gaolocvang.vn" style="color:#fff;font-size:13px;text-decoration:none">← Về trang chủ Gạo Lộc Vàng</a></div>
 <div class="row" id="bar"><input id="q" placeholder="Tìm mã hoặc tên..." oninput="draw()">
 <button data-n="" class="on">Tất cả</button><button data-n="Gà">🐔 Gà</button><button data-n="Bắp">🌽 Bắp</button><button data-n="Lúa">🌾 Lúa</button></div></header>
@@ -92,7 +92,7 @@ if(auth){
  auth.onAuthStateChanged(function(u){
  offs.forEach(f=>f());offs=[];me=null;SP={};US={};LS={};
  if($('noacc').open)$('noacc').close();
- if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';if(!$('setup').open&&!$('login').open)$('login').showModal();
+ if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';$('bOut').classList.add('hide');if(!$('setup').open&&!$('login').open)$('login').showModal();
   if(pend.sent){var ps=pend.sent;pend.sent=null;$('l_ok').classList.remove('hide');$('l_zalo').href='https://zalo.me/0962120839?text='+encodeURIComponent('Chào cửa hàng, tôi '+ps.name+' (SĐT '+ps.sdt+') vừa xin mật khẩu xem giá. Nhờ cửa hàng gửi giúp.');document.querySelector('[data-lt=pw]').click()}
   return}
  if($('login').open)$('login').close();
@@ -128,7 +128,7 @@ function xacNhan(){if(!conf)return;$('l_msg').textContent='';conf.confirm($('ph_
 function enter(key,p,u){me={id:key,name:p.name||key,role:p.role,pw:u.providerData[0].providerId=='password'};
  if($('login').open)$('login').close();if($('noacc').open)$('noacc').close();
  $('lock').classList.add('hide');$('app').classList.remove('hide');
- $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';
+ $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';$('bOut').classList.remove('hide');
  $('bC').classList.toggle('hide',me.role!='admin');$('bD').classList.toggle('hide',me.role!='admin');$('bK').classList.toggle('hide',me.role!='admin');$('bU').classList.toggle('hide',me.role!='admin');$('bN').classList.toggle('hide',me.role!='admin');$('bAdd').classList.toggle('hide',!canEdit());$('bG').classList.toggle('hide',!canEdit());$('bL').classList.toggle('hide',me.role=='moi');$('bX').classList.toggle('hide',me.role=='moi');$('bP').classList.toggle('hide',!me.pw);
  function on(ref,fn){ref.on('value',fn,showErr);offs.push(()=>ref.off('value',fn))}
  on(R.child('sp'),s=>{SP=s.val()||{};draw()});
