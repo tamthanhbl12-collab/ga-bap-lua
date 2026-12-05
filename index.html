@@ -204,8 +204,8 @@ function xoa(k){var x=SP[k];if(me.role=='admin'&&confirm('Xóa '+x.ma+'?')){var 
 function xuat(){if(!can('xuat'))return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.keys(SP).map(k=>Object.assign({gia:GIA[k]||0},SP[k])))],{type:'application/json'}));a.download='ga-bap-lua-ST.json';a.click()}
 function nhap(el){if(!me||me.role!='admin')return;var r=new FileReader();r.onload=()=>{try{var j=JSON.parse(r.result);if(!Array.isArray(j))throw 0;
  if(!confirm('Nhập '+j.length+' mục? Trùng mã thì cập nhật, mã mới thì thêm. Không xóa mục nào.'))return;var by={};Object.keys(SP).forEach(k=>by[SP[k].ma]=k);var up={},n1=0,n2=0;
- j.forEach(x=>{var y=Object.assign({kho:'ST'},x),g=+y.gia||0;delete y.gia;var k=by[y.ma];if(k)n2++;else{k=R.child('sp').push().key;n1++}up['sp/'+k]=y;up['gia/'+k]=g});
- R.update(up).then(()=>{log('nhap','file','Nhập: thêm '+n1+', cập nhật '+n2,null,null);alert('Xong: thêm '+n1+' mục, cập nhật '+n2+' mục')}).catch(showErr)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
+ var ni=0;j.forEach(x=>{var y=Object.assign({kho:'ST'},x),g=+y.gia||0,i1=y.img1,i2=y.img2;delete y.gia;delete y.img1;delete y.img2;var k=by[y.ma];if(!y.ten&&!y.nhom){if(!k)return;if(i1){up['anh/'+k+'/a']=i1;ni++}if(i2){up['anh/'+k+'/b']=i2;ni++}return}if(k)n2++;else{k=R.child('sp').push().key;n1++}up['sp/'+k]=y;up['gia/'+k]=g;if(i1){up['anh/'+k+'/a']=i1;ni++}if(i2){up['anh/'+k+'/b']=i2;ni++}});
+ R.update(up).then(()=>{log('nhap','file','Nhập: thêm '+n1+', cập nhật '+n2,null,null);alert('Xong: thêm '+n1+' mục, cập nhật '+n2+' mục'+(ni?', '+ni+' ảnh':''))}).catch(showErr)}catch(e){alert('File không đúng')}};r.readAsText(el.files[0]);el.value=''}
 var TEN={cty:'Công ty',ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
 function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
 function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
