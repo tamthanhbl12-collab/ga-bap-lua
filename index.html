@@ -25,9 +25,10 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 .gh{font-weight:700;color:var(--g);margin:14px 4px 4px;font-size:14px;border-bottom:2px solid #cfe3d3;padding-bottom:2px}.gh small{font-weight:400;color:#777}
 .nv{display:none}body.isnv .nv{display:inline-block}.lnk{background:none;border:0;color:#1b6b3a;text-decoration:underline;min-height:0;padding:4px 0;font-size:13px}
 .pw{position:relative}.pw input{padding-right:44px}.pw .eye{position:absolute;right:2px;top:2px;border:0;background:none;min-height:0;height:36px;width:40px;font-size:18px;padding:0}
-</style></head><body>
+html.dk{filter:invert(1) hue-rotate(180deg);background:#0b120d}html.dk img,html.dk video,html.dk canvas,html.dk .keep{filter:invert(1) hue-rotate(180deg)}html.dk body{background:#fff}
+</style><script>(function(){try{var t=localStorage.getItem('gbl_theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';if(t=='dark')document.documentElement.classList.add('dk')}catch(e){}})()</script></head><body>
 <div id="err"></div>
-<header><h1><span>🌾 Gà · Bắp · Lúa</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><small id="who"></small><button id="bOut" class="hide" onclick="doOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></span></h1>
+<header><h1><span>🌾 Gà · Bắp · Lúa</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><small id="who"></small><button id="bTh" onclick="toggleTheme()" style="min-height:0;padding:3px 10px;font-size:12px" title="Sáng / Tối">🌙</button><button id="bOut" class="hide" onclick="doOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></span></h1>
 <div style="margin:-4px 0 8px"><a href="https://gaolocvang.vn" style="color:#fff;font-size:13px;text-decoration:none">← Về trang chủ Gạo Lộc Vàng</a></div>
 <div class="row" id="bar"><input id="q" placeholder="Tìm mã hoặc tên..." oninput="draw()">
 <span id="gbtn" style="display:contents"></span><select id="ctysel" class="hide" onchange="cty=this.value;plv='';draw()" style="min-width:110px"></select></div><div class="row" id="subbar" style="margin-top:6px"></div></header>
@@ -370,4 +371,5 @@ function luuUser(){var t=$('u_t').value,v=$('u_m').value.trim(),d=$('u_d').value
  var sec;try{sec=firebase.app('sec')}catch(e){sec=firebase.initializeApp(CFG,'sec')}
  sec.auth().createUserWithEmailAndPassword(mailOf(v),$('u_p').value).then(()=>sec.auth().signOut()).then(()=>R.child('users/'+key).set(rec)).then(()=>{saveDb();$('udlg').close()}).catch(e=>{$('u_msg').textContent=vnErr(e);try{sec.auth().signOut()}catch(x){}})}
 function xoaUser(k){if(confirm('Thu hồi quyền của '+US[k].name+'? Họ sẽ không vào xem được nữa.'))R.child('users/'+k).remove().catch(showErr)}
-</script></body></html>
+</script><script>function toggleTheme(){var d=document.documentElement.classList.toggle('dk');try{localStorage.setItem('gbl_theme',d?'dark':'light')}catch(e){}thUp()}function thUp(){var d=document.documentElement.classList.contains('dk'),b=document.getElementById('bTh');if(b)b.textContent=d?'☀️':'🌙'}document.addEventListener('DOMContentLoaded',thUp)</script>
+</body></html>
