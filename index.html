@@ -229,7 +229,7 @@ function psList(){return Object.keys(SP).filter(k=>hOK(SP[k])&&(me.role!='moi'||
 function drawPs(){var ks=psList(),cs=[...new Set(ks.map(k=>co(SP[k])))].sort();psP='';
  var h='<button style="margin-bottom:8px" onclick="tab(&quot;sp&quot;)">← Quay lại</button><div style="font-weight:700;margin-bottom:6px">⚖️ So sánh giá sản phẩm</div>'
  +'<div class="row" style="margin-bottom:8px"><input id="ps_dam" type="number" placeholder="% Đạm (VD: 15)" oninput="drawPsT()" style="flex:1;min-width:120px"><select id="ps_loai" onchange="psP=\'\';drawPsT()" style="flex:1;min-width:120px"><option value="">Tất cả loại</option>'+PSL.filter(t=>ks.some(k=>SP[k].nhom==t[0])).map(t=>'<option value="'+t[0]+'">'+esc(t[1])+'</option>').join('')+'</select><select id="ps_cty" onchange="drawPsT()" style="flex:1;min-width:120px"><option value="">Tất cả công ty</option>'+cs.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select><input id="ps_q" placeholder="Tên / Mã SP" oninput="drawPsT()" style="flex:1;min-width:120px"></div>'
- +'<div id="ps_tags" class="row" style="margin-bottom:8px"></div><div id="ps_n" style="font-size:12px;color:#777;margin-bottom:6px"></div><div class="cmp" id="ps_t"></div>';
+ +'<div id="ps_tags" class="row" style="margin-bottom:8px"></div><div id="ps_n" style="font-size:14px;font-weight:700;color:#166534;margin-bottom:6px"></div><div class="cmp" id="ps_t"></div>';
  $('psv').innerHTML=h;drawPsT()}
 function psTag(v){var lo=$('ps_loai').value;if(!lo){$('ps_loai').value=v;psP=''}else psP=v;drawPsT()}
 function psBase(){var d=$('ps_dam').value.trim(),lo=$('ps_loai').value,ct=$('ps_cty').value,q=$('ps_q').value.toLowerCase();
