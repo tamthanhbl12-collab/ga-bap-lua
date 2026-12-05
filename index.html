@@ -144,7 +144,7 @@ function guiCho(){var u=auth.currentUser;if(!u)return;var n=$('na_n').value.trim
 function kiemtra(){var u=auth.currentUser;if(u)check(u)}
 function dangky(){var n=$('r_n').value.trim(),sd=pnum($('r_s').value);$('l_msg').style.color='';$('l_msg').textContent='';if($('r_h').value)return;
  if(!n||!sd){$('l_msg').textContent='Nhập tên và số điện thoại';return}if(!/^0[35789]\d{8}$/.test(sd)){$('l_msg').textContent='Số điện thoại phải là số di động Việt Nam 10 số (ví dụ 0912345678)';return}
- var pw=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);pend.reg={name:n,sdt:sd,mk:pw};
+ var pw=String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000);pend.reg={name:n,sdt:sd,mk:pw};
  auth.createUserWithEmailAndPassword(sd+'@gbl.app',pw).catch(er=>{pend.reg=null;$('l_msg').textContent=/email-already/.test(er.code||'')?'Số điện thoại này đã gửi yêu cầu hoặc đã có tài khoản. Hãy nhắn Zalo cho cửa hàng để được cấp mật khẩu.':vnErr(er)})}
 function mkdoi(){var u=auth.currentUser,pw=u&&localStorage.getItem('mkpw_'+u.uid);$('p_o').value=pw||'';$('p_n').value='';$('p_msg').textContent='';$('pdlg').showModal()}
 function quen(){var v=$('l_u').value.trim().toLowerCase();if(!/@/.test(v)){$('l_msg').style.color='';$('l_msg').textContent='Đăng ký bằng số điện thoại thì không tự lấy lại được mật khẩu. Hãy nhắn Zalo cho cửa hàng để được cấp lại.';return}
@@ -324,7 +324,7 @@ function openK(){['k_n','k_s','k_e'].forEach(i=>$(i).value='');$('k_r').value='m
 function luuKhach(){var n=$('k_n').value.trim(),sd=pnum($('k_s').value),e=$('k_e').value.trim().toLowerCase();$('k_msg').textContent='';
  if(!n){$('k_msg').textContent='Nhập tên khách';return}if(!/^0[35789]\d{8}$/.test(sd)){$('k_msg').textContent='Số điện thoại phải là số di động 10 số (ví dụ 0912345678)';return}
  if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('k_msg').textContent='Email không đúng';return}
- var pw=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),acct=e||sd+'@gbl.app',key=e?'e_'+ekey(e):'u_'+sd,sec;
+ var pw=String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000),acct=e||sd+'@gbl.app',key=e?'e_'+ekey(e):'u_'+sd,sec;
  try{sec=firebase.app('sec')}catch(x){sec=firebase.initializeApp(CFG,'sec')}
  sec.auth().createUserWithEmailAndPassword(acct,pw).then(()=>sec.auth().signOut()).then(function(){
   var up={};up['users/'+key]={id:e||sd,type:e?'e':'u',name:n,role:$('k_r').value,sdt:sd,macdinh:true};up['danhba/'+key]={name:n,sdt:sd,email:e,t:Date.now()};return R.update(up)}).then(function(){
