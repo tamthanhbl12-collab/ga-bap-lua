@@ -89,7 +89,7 @@ var GRP={Heo:'Gia súc',Bò:'Gia súc',Dê:'Gia súc',Thỏ:'Gia súc',Gà:'Gia 
 var cty='',plv='';function co(x){return x.cty||'ANT'}
 function pl(x){if(x.pl)return x.pl;var t=(x.ten||'').toLowerCase(),n=x.nhom,r=a=>a.test(t);
  if(n=='Heo'){if(r(/nuôi con|siêu sữa/))return 'Heo nái nuôi con';if(r(/nái chửa|mang thai/))return 'Heo nái mang thai';if(r(/hậu bị/))return 'Heo hậu bị';if(r(/thịt|xuất/))return 'Heo thịt';if(r(/con|sữa|tập ăn/))return 'Heo con';return 'Heo khác'}
- if(n=='Gà'){if(r(/cút/))return 'Cút';if(r(/đá|chọi/))return 'Gà đá';if(r(/hậu bị/))return 'Gà hậu bị';if(r(/đẻ/))return 'Gà đẻ';if(r(/thịt|lớn|lỡ|lông màu/))return 'Gà thịt';if(r(/con|mịn/))return 'Gà con';return 'Gà khác'}
+ if(n=='Gà'){if(r(/cút/))return 'Cút';if(r(/đá|chọi/))return 'Gà đá';if(r(/hậu bị/))return 'Gà hậu bị';if(r(/đẻ/))return 'Gà đẻ';if(r(/thịt|lớn|lỡ|lông màu/))return 'Gà thịt';if(r(/con|mịn/))return 'Gà con';return 'Gà thịt'}
  if(n=='Vịt'){if(r(/đẻ/))return 'Vịt đẻ';if(r(/con/))return 'Vịt con';return 'Vịt thịt'}
  if(n=='Bò')return r(/sữa/)?'Bò sữa':'Bò thịt';
  if(n=='Dê')return r(/nái|nuôi con/)?'Dê nái':'Dê thịt';
