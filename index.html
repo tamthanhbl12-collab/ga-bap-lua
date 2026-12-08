@@ -197,7 +197,8 @@ function dangky(){var n=$('r_n').value.trim(),sd=pnum($('r_s').value);$('l_msg')
 function mkdoi(){var u=auth.currentUser,pw=u&&localStorage.getItem('mkpw_'+u.uid);$('p_o').value=pw||'';$('p_n').value='';$('p_msg').textContent='';$('pdlg').showModal()}
 function quen(){var v=$('l_u').value.trim().toLowerCase();if(!/@/.test(v)){$('l_msg').style.color='';$('l_msg').textContent='Đăng ký bằng số điện thoại thì không tự lấy lại được mật khẩu. Hãy nhắn Zalo cho cửa hàng để được cấp lại.';return}
  auth.sendPasswordResetEmail(v).then(()=>{$('l_msg').style.color='#1b6b3a';$('l_msg').textContent='Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư (cả thư rác).'}).catch(e=>{$('l_msg').style.color='';$('l_msg').textContent=vnErr(e)})}
-function dnPass(){var v=$('l_u').value.trim(),p=$('l_p').value;if(!v||!p)return;$('l_msg').style.color='';$('l_msg').textContent='';
+var FRESH=false,MYSID='';
+function dnPass(){FRESH=true;var v=$('l_u').value.trim(),p=$('l_p').value;if(!v||!p)return;$('l_msg').style.color='';$('l_msg').textContent='';
  auth.signInWithEmailAndPassword(v.indexOf('@')>0?v.toLowerCase():(/^[+\d][\d\s.\-()]*$/.test(v)?pnum(v)+'@gbl.app':mailOf(v)),p).then(()=>{$('l_p').value=''}).catch(e=>$('l_msg').textContent=vnErr(e))}
 function dnGoogle(){$('l_msg').textContent='';var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  auth.signInWithPopup(p).catch(function(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else $('l_msg').textContent=vnErr(e)})}
@@ -213,6 +214,7 @@ function enter(key,p,u){me={id:key,name:p.name||key,role:p.role,q:p.q||{},pw:u.p
  $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';$('bOut').classList.remove('hide');$('bTl').classList.remove('hide');tbShow();
  applyBar();
  function on(ref,fn){ref.on('value',fn,showErr);offs.push(()=>ref.off('value',fn))}
+ (function(){var fr=FRESH;FRESH=false;if(me.role=='admin')return;var sk='gbl_sid_'+me.id,sid=null;try{sid=localStorage.getItem(sk)}catch(e){}if(fr||!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem(sk,sid)}catch(e){}}MYSID=sid;var ref=R.child('phien/'+me.id);if(fr||!localStorage.getItem(sk+'_w'))ref.set(sid).catch(function(){});try{localStorage.setItem(sk+'_w','1')}catch(e){}var fn=function(s){var v=s.val();if(v&&v!==MYSID&&me&&me.role!='admin'){alert('Tài khoản này vừa đăng nhập ở một thiết bị khác, nên thiết bị này bị đăng xuất. Mỗi tài khoản chỉ dùng được trên 1 thiết bị.');try{localStorage.removeItem(sk);localStorage.removeItem(sk+'_w')}catch(e){}doOut()}};ref.on('value',fn,function(){});offs.push(function(){ref.off('value',fn)})})();
  var pr=R.child('online/'+me.id),cn=firebase.database().ref('.info/connected'),TS=firebase.database.ServerValue.TIMESTAMP;
  function pf(sn){if(sn.val()===true)pr.onDisconnect().set({name:me.name,role:me.role,on:false,v:false,t:TS}).then(()=>pr.set({name:me.name,role:me.role,on:true,v:!document.hidden,t:TS,vt:TS})).catch(()=>{})}
  cn.on('value',pf);offs.push(()=>cn.off('value',pf));
