@@ -197,7 +197,33 @@ function dangky(){var n=$('r_n').value.trim(),sd=pnum($('r_s').value);$('l_msg')
 function mkdoi(){var u=auth.currentUser,pw=u&&localStorage.getItem('mkpw_'+u.uid);$('p_o').value=pw||'';$('p_n').value='';$('p_msg').textContent='';$('pdlg').showModal()}
 function quen(){var v=$('l_u').value.trim().toLowerCase();if(!/@/.test(v)){$('l_msg').style.color='';$('l_msg').textContent='Đăng ký bằng số điện thoại thì không tự lấy lại được mật khẩu. Hãy nhắn Zalo cho cửa hàng để được cấp lại.';return}
  auth.sendPasswordResetEmail(v).then(()=>{$('l_msg').style.color='#1b6b3a';$('l_msg').textContent='Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư (cả thư rác).'}).catch(e=>{$('l_msg').style.color='';$('l_msg').textContent=vnErr(e)})}
-var FRESH=false,MYSID='';
+var FRESH=false,MYSID='',HBT=null;
+function dvName(){var u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'điện thoại Android':/Windows/.test(u)?'máy tính Windows':/Mac/.test(u)?'máy Mac':'thiết bị lạ'}
+function sLog(p,key,tx){try{R.child('lichsu').push({t:Date.now(),u:p.name||key,act:'dn_la',ma:'',ten:tx})}catch(e){}}
+function sOv(show,tx){var o=$('sov');if(!o){o=document.createElement('div');o.id='sov';o.setAttribute('style','position:fixed;inset:0;z-index:300;background:rgba(15,40,25,.96);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:17px;line-height:1.6');document.body.appendChild(o)}o.style.display=show?'flex':'none';if(tx!=null)o.innerHTML=tx}
+function sDeny(msg){sOv(true,'<div>'+msg+'<br><br><button class="pri" onclick="sOv(false)">Đóng</button></div>');auth.signOut()}
+function sGate(key,p,go){var ref=R.child('phien/'+key),sk='gbl_sid_'+key,stored=null,fr=FRESH;FRESH=false;try{stored=localStorage.getItem(sk)}catch(e){}
+ var nsid=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ function save(){MYSID=nsid;try{localStorage.setItem(sk,nsid)}catch(e){}}
+ ref.once('value').then(function(sn){var v=sn.val();if(!v||typeof v!='object')v={};var now=Date.now();
+  if(!fr&&stored&&v.sid===stored){MYSID=stored;go();return}
+  if(typeof v.sid!='string'||!v.sid||now-(v.hb||0)>90000){save();ref.update({sid:nsid,hb:now,req:null,ans:null}).catch(function(){});go();return}
+  var done=false,tmr;sOv(true,'<div>🔐 Tài khoản này đang được dùng ở thiết bị khác.<br>Đã gửi yêu cầu xác nhận tới thiết bị đó.<br><b>Vui lòng chờ tối đa 60 giây…</b></div>');
+  ref.update({req:{rid:nsid,sid:nsid,t:now,ua:dvName()},ans:null}).catch(function(){});
+  sLog(p,key,'Thiết bị '+dvName()+' vừa đăng nhập khi tài khoản đang dùng ở nơi khác — đang chờ thiết bị cũ xác nhận');
+  var fn=function(s){var a=(s.val()||{}).ans;if(done||!a||a.rid!==nsid)return;done=true;ref.off('value',fn);clearTimeout(tmr);
+   if(a.ok){save();sOv(false);sLog(p,key,'Thiết bị cũ ĐÃ cho phép: '+dvName()+' vào được');go()}else{sLog(p,key,'Thiết bị cũ TỪ CHỐI đăng nhập từ '+dvName());sDeny('⛔ Thiết bị đang dùng tài khoản đã <b>từ chối</b> đăng nhập này.')}};
+  ref.on('value',fn);
+  tmr=setTimeout(function(){if(done)return;done=true;ref.off('value',fn);ref.child('req').remove().catch(function(){});sLog(p,key,'Hết 60 giây thiết bị cũ không xác nhận, chặn đăng nhập từ '+dvName());sDeny('⛔ Thiết bị đang dùng không xác nhận trong 60 giây nên đăng nhập bị chặn. Hãy thử lại, hoặc nhắn Zalo cho cửa hàng.')},60000)
+ }).catch(function(){go()})}
+function startSess(key){var ref=R.child('phien/'+key),seen='',out=false;
+ var beat=function(){ref.child('hb').set(Date.now()).catch(function(){})};beat();HBT=setInterval(beat,30000);
+ var fn=function(s){var v=s.val();if(!v||typeof v!='object'||out)return;
+  if(typeof v.sid=='string'&&v.sid&&v.sid!==MYSID){out=true;alert('Tài khoản này đã được đăng nhập ở một thiết bị khác, nên thiết bị này bị đăng xuất.');doOut();return}
+  var rq=v.req;if(rq&&rq.sid!==MYSID&&rq.rid!==seen&&Date.now()-rq.t<65000){seen=rq.rid;setTimeout(function(){
+   var ok=confirm('⚠ CÓ NGƯỜI ĐĂNG NHẬP TÀI KHOẢN CỦA BẠN\n\nThiết bị: '+rq.ua+'\nLúc: '+new Date(rq.t).toLocaleTimeString('vi-VN')+'\n\nBấm OK nếu CHÍNH BẠN vừa đăng nhập (máy này sẽ tự đăng xuất).\nBấm Hủy nếu KHÔNG PHẢI bạn.');
+   if(ok)ref.update({sid:rq.sid,ans:{rid:rq.rid,ok:true},req:null}).catch(function(){});else ref.update({ans:{rid:rq.rid,ok:false},req:null}).catch(function(){})},60)}};
+ ref.on('value',fn,function(){});offs.push(function(){ref.off('value',fn);clearInterval(HBT)})}
 function dnPass(){FRESH=true;var v=$('l_u').value.trim(),p=$('l_p').value;if(!v||!p)return;$('l_msg').style.color='';$('l_msg').textContent='';
  auth.signInWithEmailAndPassword(v.indexOf('@')>0?v.toLowerCase():(/^[+\d][\d\s.\-()]*$/.test(v)?pnum(v)+'@gbl.app':mailOf(v)),p).then(()=>{$('l_p').value=''}).catch(e=>$('l_msg').textContent=vnErr(e))}
 function dnGoogle(){$('l_msg').textContent='';var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -208,13 +234,14 @@ function guiMa(){var n=normPhone($('ph_n').value);$('l_msg').textContent='';if(!
 function xacNhan(){if(!conf)return;$('l_msg').textContent='';conf.confirm($('ph_c').value.trim()).then(()=>{$('ph_c').value=''}).catch(e=>$('l_msg').textContent=vnErr(e))}
 function applyBar(){$('bTK').classList.toggle('hide',!(me&&me.role!='moi'&&can('tk')&&tkEd()));$('bTG').classList.toggle('hide',!(me&&me.role=='admin'&&!me._va));$('vcn').classList.toggle('hide',!(me&&me.role=='moi'));$('bC').classList.toggle('hide',!isA());$('bD').classList.toggle('hide',!isA());$('bK').classList.toggle('hide',!isA());$('bU').classList.toggle('hide',!isA());$('bN').classList.toggle('hide',!isA());$('bBK').classList.toggle('hide',!isA());$('bAdd').classList.toggle('hide',!can('sp_them'));$('bG').classList.toggle('hide',!can('gm'));$('bL').classList.toggle('hide',!can('ls'));$('bX').classList.toggle('hide',!can('xuat'));$('bS').classList.toggle('hide',!can('ss'));$('bQ').classList.toggle('hide',me.role!='admin');$('bO').classList.toggle('hide',!isA());$('bP').classList.toggle('hide',!me.pw);$('bPS').classList.toggle('hide',!can('ps'));$('bLs').classList.toggle('hide',['bAdd','bN','bTG','bBK'].every(function(i){return $(i).classList.contains('hide')}));['k_r','u_r'].forEach(id=>{var e=$(id);if(e)[...e.options].forEach(o=>{if(o.value=='sa'){o.hidden=me.role!='admin';o.disabled=me.role!='admin'}})});grpBar()}
 function grpBar(){var any=false;document.querySelectorAll('#tb .gb').forEach(g=>{var v=[...g.querySelectorAll('button')].some(b=>!b.classList.contains('hide'));g.classList.toggle('hide',!v);if(v)any=true});var bt=$('bTl');if(bt&&me){bt.classList.toggle('hide',!any);if(!any)$('tb').style.display='none'}}
-function enter(key,p,u){me={id:key,name:p.name||key,role:p.role,q:p.q||{},pw:u.providerData[0].providerId=='password'};
+function enter(key,p,u){if(p.role=='admin'){enter2(key,p,u);return}sGate(key,p,function(){enter2(key,p,u)})}
+function enter2(key,p,u){me={id:key,name:p.name||key,role:p.role,q:p.q||{},pw:u.providerData[0].providerId=='password'};
  if($('login').open)$('login').close();if($('noacc').open)$('noacc').close();
  $('lock').classList.add('hide');$('app').classList.remove('hide');
  $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';$('bOut').classList.remove('hide');$('bTl').classList.remove('hide');tbShow();
  applyBar();
  function on(ref,fn){ref.on('value',fn,showErr);offs.push(()=>ref.off('value',fn))}
- (function(){var fr=FRESH;FRESH=false;if(me.role=='admin')return;var sk='gbl_sid_'+me.id,sid=null;try{sid=localStorage.getItem(sk)}catch(e){}if(fr||!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem(sk,sid)}catch(e){}}MYSID=sid;var ref=R.child('phien/'+me.id);if(fr||!localStorage.getItem(sk+'_w'))ref.set(sid).catch(function(){});try{localStorage.setItem(sk+'_w','1')}catch(e){}var fn=function(s){var v=s.val();if(v&&v!==MYSID&&me&&me.role!='admin'){alert('Tài khoản này vừa đăng nhập ở một thiết bị khác, nên thiết bị này bị đăng xuất. Mỗi tài khoản chỉ dùng được trên 1 thiết bị.');try{localStorage.removeItem(sk);localStorage.removeItem(sk+'_w')}catch(e){}doOut()}};ref.on('value',fn,function(){});offs.push(function(){ref.off('value',fn)})})();
+ if(me.role!='admin')startSess(me.id);
  var pr=R.child('online/'+me.id),cn=firebase.database().ref('.info/connected'),TS=firebase.database.ServerValue.TIMESTAMP;
  function pf(sn){if(sn.val()===true)pr.onDisconnect().set({name:me.name,role:me.role,on:false,v:false,t:TS}).then(()=>pr.set({name:me.name,role:me.role,on:true,v:!document.hidden,t:TS,vt:TS})).catch(()=>{})}
  cn.on('value',pf);offs.push(()=>cn.off('value',pf));
@@ -277,7 +304,7 @@ function nhap(el){if(!me||me.role!='admin')return;var r=new FileReader();r.onloa
 var TEN={cty:'Công ty',ma:'Mã',ten:'Tên',nhom:'Nhóm',gia:'Giá',bao:'kg/bao',dam:'Đạm',kho:'Kho'};
 function dif(a,b){var ks=Object.keys(Object.assign({},a||{},b||{}));return ks.map(k=>(TEN[k]||k)+': '+esc(a&&a[k]!=null?a[k]:'—')+' → '+esc(b&&b[k]!=null?b[k]:'—')).join('; ')}
 function drawLs(){var a=Object.values(LS).sort((x,y)=>y.t-x.t);
- $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file',gia_moi:'đặt giá mối',quyen:'đổi quyền của'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+((l.act=='sua'||l.act=='gia_moi')?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
+ $('lsv').innerHTML='<button style="margin-bottom:8px" onclick="tab(\'sp\')">← Quay lại</button>'+(a.map(l=>'<div class="ls"><b>'+esc(l.u)+'</b> '+({them:'thêm',sua:'sửa',xoa:'xóa',nhap:'nhập file',gia_moi:'đặt giá mối',quyen:'đổi quyền của',dn_la:'⚠ cảnh báo đăng nhập'}[l.act]||esc(l.act))+' <b>'+esc(l.ma)+'</b> '+esc(l.ten)+'<br>'+((l.act=='sua'||l.act=='gia_moi')?dif(l.truoc,l.sau):l.act=='them'?'Giá '+fm(l.sau&&l.sau.gia):l.act=='xoa'?'Giá cũ '+fm(l.truoc&&l.truoc.gia):'')+'<br><i>'+new Date(l.t).toLocaleString('vi-VN')+'</i></div>').join('')||'<p style="text-align:center;color:#888">Chưa có lịch sử.</p>')}
 var TYPEN={g:'Gmail',p:'SMS',u:'Tên đăng nhập',e:'Email'};
 var qSel=null,qFor=null,QD={};
 var NHM=[['Heo','🐖 Heo'],['Gà','🐔 Gà'],['Vịt','🦆 Vịt'],['Bò','🐄 Bò'],['Dê','🐐 Dê'],['Thỏ','🐇 Thỏ'],['Thủy sản','🐟 Thủy sản'],['Bắp','🌽 Bắp'],['Lúa','🌾 Lúa'],['Gạo','🍚 Gạo']];var HNG=[];function qHang(){HNG=[...new Set(['ANT','New Hope','Hải Đại','CP','EH','Sketting'].concat(Object.keys(SP).map(k=>co(SP[k]))))]}
