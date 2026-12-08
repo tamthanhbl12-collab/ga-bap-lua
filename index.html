@@ -427,7 +427,7 @@ function tgApply(){var sel=tgSel();if(!sel.length)return;var up={},logs=[],n=0,n
  var t=Date.now();sel.forEach(id=>up['cfg/tanggia/'+id]={t:t,u:me.name});R.update(up).then(()=>{logs.forEach(l=>log('sua',l[0].ma,l[0].ten+' · tăng giá ANT ('+names+')',{gia:l[1]},{gia:l[2]}));alert('✔ Đã cập nhật giá mới cho '+n+' mã ANT. Giá cũ nằm trong Lịch sử.');$('tgdlg').close()}).catch(showErr)}
 </script>
 <script>
-var TK={},TKERR=false,tkq='',tkc='',tkf='';
+var TK={},TKERR=false,tkq='',tkc='',tkf='co';
 function szOf(x){if(!x||x.nhom!='Thủy sản')return '';var m=String(x.ten||'').toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(ly|mm)/);return m?m[1].replace(',','.')+' '+m[2]:''}
 function tn(n){return (Number(n)||0).toLocaleString('vi-VN')}
 function tkOn(){return !!me&&me.role!='moi'&&can('tk')&&!TKERR&&Object.keys(TK).length>0}
@@ -437,7 +437,7 @@ function tkKey(x){return nz(String(x.ma||'').replace(/\s*ST\s*$/i,''))}
 function drawTk(){if(!me)return;var adm=isA(),h='<div style="font-weight:700;margin-bottom:6px">'+(adm?'📦 Nhập tồn kho <small style="font-weight:400;color:#666">· gõ số bao vào từng mã, hoặc nhận từ nongsan. Muốn xem tổng tồn thì xem ở Danh sách SP.</small>':'📦 Tồn kho')+'</div><div class="row" style="margin-bottom:8px"><button onclick="tab(\'sp\')">← Quay lại</button>'+(adm?'<button class="pri" onclick="$(\'tk_f\').click()">⬆ Nhận tồn từ nongsan</button><input type="file" id="tk_f" hidden accept=".json" onchange="tkFile(this)">':'')+'<button onclick="tkCsv()">⬇ Xuất CSV</button></div>';
  if(TKERR){$('tkv').innerHTML=h+'<p style="background:#fde8e8;color:#8a1c1c;padding:10px;border-radius:8px">Chưa đọc được tồn kho. Admin cần dán bản Rules mới (có mục tonkho) vào Firebase → Realtime Database → Rules → Publish, hoặc bạn chưa được cấp quyền xem tồn kho.</p>';return}
  var cs=[...new Set(Object.keys(SP).map(k=>co(SP[k])))].sort();
- h+='<div class="row" style="margin-bottom:8px"><select id="tk_s" onchange="tkf=this.value;tkRows()"><option value="">Tất cả</option><option value="co"'+(tkf=='co'?' selected':'')+'>Còn hàng</option><option value="het"'+(tkf=='het'?' selected':'')+'>Hết / chưa có</option></select></div><div id="tk_sum" style="background:#e5f0e7;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px"></div><div id="tk_rows"></div>';
+ h+='<div class="row" style="margin-bottom:8px"><select id="tk_s" onchange="tkf=this.value;tkRows()"><option value="co"'+(tkf=='co'?' selected':'')+'>📦 Đang có tồn</option><option value=""'+(tkf==''?' selected':'')+'>Tất cả mã</option></select></div><div id="tk_sum" style="background:#e5f0e7;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px"></div><div id="tk_rows"></div>';
  $('tkv').innerHTML=h;tkRows()}
 function tkG(x){return hOK(x)&&(nhom?x.nhom==nhom:(!grp||GRP[x.nhom]==grp))}
 function tkRows(){tkq=$('q').value;tkc=cty;var adm=isA(),ks=srchK(Object.keys(SP),tkq).ks.filter(k=>tkG(SP[k])&&(!tkc||co(SP[k])==tkc)&&(tkf==''||(tkf=='co')==((TK[k]&&TK[k].sl>0)||false))).sort((a,b)=>(co(SP[a])<co(SP[b])?-1:co(SP[a])>co(SP[b])?1:0)||(SP[a].ma<SP[b].ma?-1:1));
