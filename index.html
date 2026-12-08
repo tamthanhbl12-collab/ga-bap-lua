@@ -32,7 +32,7 @@ button.sv{background:#9aa5a0;border-color:#9aa5a0;color:#fff}
 input,select,textarea{background:var(--iv)}dialog{background:var(--iv)}
 </style><script>(function(){try{var t=localStorage.getItem('gbl_theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';if(t=='dark')document.documentElement.classList.add('dk')}catch(e){}})()</script></head><body>
 <div id="err"></div>
-<header><h1><span>🌾 Thức ăn · Bắp · Lúa · Phụ phẩm</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><small id="who"></small><button id="bTh" onclick="toggleTheme()" style="min-height:0;padding:3px 10px;font-size:12px" title="Sáng / Tối">🌙</button><button id="bOut" class="hide" onclick="doOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></span></h1>
+<header><h1><span>🌾 Thức ăn · Bắp · Lúa · Phụ phẩm</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><small id="who"></small><button id="bTl" class="hide" onclick="tbTog()" style="min-height:0;padding:3px 10px;font-size:12px" title="Hiện / ẩn thanh công cụ">🧰 Công cụ</button><button id="bTh" onclick="toggleTheme()" style="min-height:0;padding:3px 10px;font-size:12px" title="Sáng / Tối">🌙</button><button id="bOut" class="hide" onclick="doOut()" style="min-height:0;padding:3px 10px;font-size:12px">Đăng xuất</button></span></h1>
 <div style="margin:-4px 0 8px"><a href="https://gaolocvang.vn" style="color:#fff;font-size:13px;text-decoration:none">← Về trang chủ Gạo Lộc Vàng</a></div>
 <div class="row" id="bar"><input id="q" placeholder="Tìm mã hoặc tên..." oninput="if(view=='tk')tkRows();else draw()">
 <span id="gbtn" style="display:contents"></span><select id="ctysel" class="hide" onchange="cty=this.value;plv='';if(view=='tk')tkRows();else draw()" style="min-width:110px"></select></div><div class="row" id="subbar" style="margin-top:6px"></div></header>
@@ -140,7 +140,7 @@ if(auth){
  auth.onAuthStateChanged(function(u){
  offs.forEach(f=>f());offs=[];me=null;SP={};US={};LS={};
  if($('noacc').open)$('noacc').close();
- if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';$('bOut').classList.add('hide');if(!$('setup').open&&!$('login').open)$('login').showModal();
+ if(!u){$('app').classList.add('hide');$('lock').classList.remove('hide');$('who').textContent='';$('bOut').classList.add('hide');$('bTl').classList.add('hide');if(!$('setup').open&&!$('login').open)$('login').showModal();
   if(pend.exp){pend.exp=0;$('l_msg').style.color='';$('l_msg').textContent='Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.'}
   if(pend.sent){var ps=pend.sent;pend.sent=null;$('l_ok').classList.remove('hide');$('l_zalo').href='https://zalo.me/0962120839?text='+encodeURIComponent('Chào cửa hàng, tôi '+ps.name+' (SĐT '+ps.sdt+') vừa xin mật khẩu xem giá. Nhờ cửa hàng gửi giúp.');document.querySelector('[data-lt=pw]').click()}
   return}
@@ -179,7 +179,7 @@ function grpBar(){document.querySelectorAll('#tb .gb').forEach(g=>g.classList.to
 function enter(key,p,u){me={id:key,name:p.name||key,role:p.role,q:p.q||{},pw:u.providerData[0].providerId=='password'};
  if($('login').open)$('login').close();if($('noacc').open)$('noacc').close();
  $('lock').classList.add('hide');$('app').classList.remove('hide');
- $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';$('bOut').classList.remove('hide');
+ $('who').textContent='👤 '+me.name+' ('+ROLEN[me.role]+')';$('bOut').classList.remove('hide');$('bTl').classList.remove('hide');tbShow();
  applyBar();
  function on(ref,fn){ref.on('value',fn,showErr);offs.push(()=>ref.off('value',fn))}
  var pr=R.child('online/'+me.id),cn=firebase.database().ref('.info/connected'),TS=firebase.database.ServerValue.TIMESTAMP;
@@ -208,6 +208,8 @@ function taoadminPass(){var n=$('s_n').value.trim().toLowerCase(),p=$('s_p').val
 function doimk(){var o=$('p_o').value,n=$('p_n').value,u=auth.currentUser;$('p_msg').textContent='';
  u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o)).then(()=>u.updatePassword(n)).then(()=>{$('pdlg').close();$('p_o').value=$('p_n').value='';try{localStorage.removeItem('mkpw_'+u.uid);localStorage.setItem('mkdone_'+u.uid,'1')}catch(x){}$('mkbar').classList.add('hide');alert('Đã đổi mật khẩu')}).catch(e=>$('p_msg').textContent=vnErr(e))}
 function log(act,ma,ten,truoc,sau){R.child('lichsu').push({t:Date.now(),u:me.name,act:act,ma:ma,ten:ten||'',truoc:truoc||null,sau:sau||null})}
+function tbShow(){var o=localStorage.getItem('gbl_tb')=='1';$('tb').style.display=o?'grid':'none';$('bTl').classList.toggle('pri',o)}
+function tbTog(){localStorage.setItem('gbl_tb',localStorage.getItem('gbl_tb')=='1'?'0':'1');tbShow()}
 function tab(v){view=v;$('ds').classList.toggle('hide',v!='sp');$('lsv').classList.toggle('hide',v!='ls');$('gmv').classList.toggle('hide',v!='gm');$('usv').classList.toggle('hide',v!='us');$('chv').classList.toggle('hide',v!='cho');$('dbv').classList.toggle('hide',v!='db');$('ssv').classList.toggle('hide',v!='ss');$('psv').classList.toggle('hide',v!='ps');$('qv').classList.toggle('hide',v!='q');$('onv').classList.toggle('hide',v!='on');$('tkv').classList.toggle('hide',v!='tk');$('bar').classList.toggle('hide',v!='sp'&&v!='tk');$('bar').classList.toggle('tkm',v=='tk');var bb=$('bkfab');if(!bb){bb=document.createElement('button');bb.id='bkfab';bb.className='pri';bb.textContent='← Về danh sách';bb.setAttribute('style','position:fixed;left:12px;bottom:14px;z-index:60;padding:10px 16px;border-radius:24px;box-shadow:0 3px 10px rgba(0,0,0,.35);font-weight:700');bb.onclick=function(){tab('sp')};document.body.appendChild(bb)}bb.style.display=v=='sp'?'none':'block';if(v!='sp')window.scrollTo(0,0);
  if(v=='ls')drawLs();else if(v=='us')drawUs();else if(v=='cho')drawCho();else if(v=='db')drawDb();else if(v=='ss')drawSs();else if(v=='ps')drawPs();else if(v=='q')drawQ();else if(v=='on')drawOn();else if(v=='tk')drawTk();else if(v=='gm')drawGm();else draw()}
 function draw(){if(view!='sp'||!me)return;var q=$('q').value.toLowerCase();
