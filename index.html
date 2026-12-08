@@ -25,7 +25,38 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(400px,92vw)}dialog lab
 .gh{font-weight:700;color:var(--g);margin:14px 4px 4px;font-size:14px;border-bottom:2px solid #cfe3d3;padding-bottom:2px}.gh small{font-weight:400;color:#777}
 .nv{display:none}body.isnv .nv{display:inline-block}.lnk{background:none;border:0;color:#1b6b3a;text-decoration:underline;min-height:0;padding:4px 0;font-size:13px}
 .pw{position:relative}.pw input{padding-right:44px}.pw .eye{position:absolute;right:2px;top:2px;border:0;background:none;min-height:0;height:36px;width:40px;font-size:18px;padding:0}
-html.dk{filter:invert(1) hue-rotate(180deg);background:#0b120d}html.dk img,html.dk video,html.dk canvas,html.dk .keep{filter:invert(1) hue-rotate(180deg)}html.dk body{background:var(--iv)}
+html.dk{color-scheme:dark;--bg:#0f1612;--iv:#18231c;--g:#2b8a56;background:#0f1612}
+html.dk body{background:#0f1612;color:#e3ece6}
+html.dk header{background:linear-gradient(180deg,#153a26,#112e1f);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+html.dk input,html.dk select,html.dk textarea{background:#1d2b22;color:#e3ece6;border-color:#2c4033}
+html.dk input::placeholder,html.dk textarea::placeholder{color:#7f9486}
+html.dk button{background:#1f2e25;color:#dfeae2;border-color:#2c4033}
+html.dk button.on{background:#e0b84a;color:#1a1a12;border-color:#e0b84a}
+html.dk button.pri{background:#2b8a56;color:#fff;border-color:#2b8a56}
+html.dk button.sv{background:#3b4a40;color:#aebdb2;border-color:#3b4a40}
+html.dk .gb,html.dk .card,html.dk .ls,html.dk .cmp,html.dk .qt,html.dk dialog{background:#18231c;border:1px solid #243529;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+html.dk dialog{color:#e3ece6}html.dk dialog::backdrop{background:rgba(0,0,0,.6)}
+html.dk .gt,html.dk .ls b,html.dk .gh,html.dk .gia,html.dk .lnk{color:#7fd09a}
+html.dk .gia.nho{color:#ff9d57}
+html.dk .gh{border-bottom-color:#2b4333}html.dk .gh small,html.dk .ten,html.dk .sub,html.dk .ls i,html.dk .qt small,html.dk #lock{color:#9bb0a1}
+html.dk .tag{background:#243a2d;color:#bfe0c9}
+html.dk .qt th,html.dk .cmp th,html.dk .cmp th:first-child{background:#21352a;color:#dfeae2}
+html.dk .cmp td:first-child,html.dk .cmp th:first-child{background:#18231c}
+html.dk .qt td,html.dk .cmp th,html.dk .cmp td{border-color:#263a2d}
+html.dk .sw span{background:#3a4a3f}html.dk .sw input:checked+span{background:#2b8a56}
+html.dk #err{background:#3a1f1f;color:#f2b3b3}html.dk .msg{color:#ff8a80}
+html.dk [style*="color:#555"],html.dk [style*="color:#666"],html.dk [style*="color:#777"],html.dk [style*="color:#888"],html.dk [style*="color:#999"],html.dk [style*="color:#aaa"],html.dk [style*="color:#665"]{color:#9bb0a1!important}
+html.dk [style*="color:#1b6b3a"],html.dk [style*="color:#166534"],html.dk [style*="color:#14532d"],html.dk [style*="color:#16a34a"],html.dk [style*="color:#1fa84f"]{color:#7fd09a!important}
+html.dk [style*="color:#b00"],html.dk [style*="color:#8a1c1c"]{color:#ff9a90!important}
+html.dk [style*="color:#1e40af"]{color:#8db4ff!important}html.dk [style*="color:#7a5600"],html.dk [style*="color:#a60"],html.dk [style*="color:#b7791f"]{color:#e8c46a!important}
+html.dk [style*="background:#e5f0e7"],html.dk [style*="background:#e3f5e8"],html.dk [style*="background:#f1f5f1"]{background:#21352a!important;color:#dfeae2!important}
+html.dk [style*="background:#fff7d6"],html.dk [style*="background:#fffbe6"]{background:#3a3417!important;color:#f0dc8f!important}
+html.dk [style*="background:#fde8e8"]{background:#3a2020!important;color:#f2b3b3!important}
+html.dk [style*="background:#eef3fb"]{background:#1d2a3d!important;color:#c7d8f5!important}
+html.dk [style*="background:#dfe9cb"]{background:#2a3d2c!important;color:#cfe8c8!important}
+html.dk [style*="background:#fff;"],html.dk [style*="background:#fff\""]{background:#18231c!important}
+html.dk [style*="border-bottom:1px solid #eef2ee"],html.dk [style*="border-top:1px solid #eef2ee"]{border-color:#263a2d!important}
+html.dk tr:hover td{background:rgba(127,208,154,.05)}
 #tb .row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#tb .row button{width:100%;min-height:42px;padding:6px 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:4px}#tb .row button.hide{display:none!important}#tb .gb{padding:10px 12px}#tb .gt{font-size:13px;margin-bottom:8px}
 button.sv{background:#9aa5a0;border-color:#9aa5a0;color:#fff}
 .gia.nho{color:#d9480f}
