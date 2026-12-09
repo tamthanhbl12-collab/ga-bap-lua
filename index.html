@@ -529,4 +529,5 @@ function tkFile(inp){var f=inp.files[0];inp.value='';if(!f||!isA())return;var r=
  R.update(up).then(()=>{log('nhap','tồn kho','Nhận tồn từ nongsan: '+ok+' mã, '+tn(tot)+' bao',null,null);alert('✔ Đã cập nhật tồn kho '+ok+' mã')}).catch(showErr)};r.readAsText(f)}
 function tkCsv(){tkc=cty;var ks=Object.keys(SP).filter(k=>TK[k]&&tkG(SP[k])&&(!tkc||co(SP[k])==tkc)).sort((a,b)=>SP[a].ma<SP[b].ma?-1:1),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Mã','Tên','Công ty','Tồn (bao)','Kg/bao','Ngày nhập']].concat(ks.map(k=>[SP[k].ma,SP[k].ten,co(SP[k]),TK[k].sl,SP[k].bao||'',TK[k].d||'']));var b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ton-kho.csv';a.click()}
 </script>
+<script>(function(){var h=location.hostname;if(h.indexOf('trungluagao')<0)return;var b='https://'+h.replace(/^gia\./,'');document.querySelectorAll('a[href="https://gaolocvang.vn"]').forEach(function(a){a.href=b})})()</script>
 </body></html>
